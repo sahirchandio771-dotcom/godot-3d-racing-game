@@ -199,37 +199,42 @@ func _build_hud() -> void:
 	_drive_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_drive_hud)
 
-	# --- TOP-LEFT: Event Badge + Minimap ---
+	# --- TOP-LEFT: Event Badge + Minimap (matches reference qmpx00.png!) ---
 	var badge := PanelContainer.new()
 	badge.position = Vector2(18, 12)
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	badge.add_theme_stylebox_override("panel", _make_pill_style(Color(0.05, 0.08, 0.14, 0.64), Color(1.0, 0.80, 0.18, 0.88), 2, 0))
+	badge.add_theme_stylebox_override("panel", _make_pill_style(Color(0.05, 0.08, 0.14, 0.68), Color(1.0, 1.0, 1.0, 0.25), 1, 6))
 	var b_vb := VBoxContainer.new()
 	b_vb.add_theme_constant_override("separation", 1)
 	var title_l := Label.new()
 	title_l.text = "FUJI DRIFT"
 	title_l.add_theme_font_size_override("font_size", 14)
-	title_l.add_theme_color_override("font_color", Color(1.0, 0.85, 0.25))
+	title_l.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0))
+	var pos_l := Label.new()
+	pos_l.text = "Pos: 1/1"
+	pos_l.add_theme_font_size_override("font_size", 11)
+	pos_l.add_theme_color_override("font_color", Color(0.92, 0.95, 0.99, 0.92))
 	var car_l := Label.new()
-	car_l.text = "Porsche 911 GT3"
+	car_l.text = "Lap: 1/1"
 	car_l.add_theme_font_size_override("font_size", 11)
-	car_l.add_theme_color_override("font_color", Color(0.92, 0.95, 0.99, 0.9))
+	car_l.add_theme_color_override("font_color", Color(0.92, 0.95, 0.99, 0.92))
 	b_vb.add_child(title_l)
+	b_vb.add_child(pos_l)
 	b_vb.add_child(car_l)
 	badge.add_child(b_vb)
 	_drive_hud.add_child(badge)
 
 	_fps_label = Label.new()
-	_fps_label.position = Vector2(22, 60)
+	_fps_label.position = Vector2(22, 82)
 	_fps_label.text = "FPS --"
-	_fps_label.add_theme_font_size_override("font_size", 11)
-	_fps_label.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0, 0.78))
+	_fps_label.add_theme_font_size_override("font_size", 10)
+	_fps_label.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0, 0.68))
 	_fps_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.75))
 	_drive_hud.add_child(_fps_label)
 
-	# Compact track minimap below FPS
+	# Compact track minimap below badge
 	_minimap = MinimapControl.new()
-	_minimap.position = Vector2(18, 78)
+	_minimap.position = Vector2(18, 98)
 	_minimap.size = Vector2(96, 96)
 	_minimap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_drive_hud.add_child(_minimap)

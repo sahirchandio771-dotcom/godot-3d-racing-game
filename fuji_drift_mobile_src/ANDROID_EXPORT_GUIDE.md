@@ -75,8 +75,9 @@ Because these items were not in the uploaded repository, clean Android-friendly 
 4. **Green forest mountain trees** — Lightweight `MultiMeshInstance3D` layered trunks & green canopies (2 draw calls total for ~180 trees!).
 5. **Red azalea flower bushes** — `MultiMeshInstance3D` bright red flower clusters along the riverbank beside the guardrail.
 6. **Blue morning sky & white clouds** — Procedural equirectangular sky panorama (`assets/textures/cloud_sky.jpg`) with warm morning sun glow.
-7. **Tyre smoke, falling sakura petals & skid marks** — Soft alpha particle textures + single-draw-call pooled skid trail ribbon.
-8. **Engine, tyre screech & UI audio** — Synthesized seamless looping `.wav` engine (idle + high RPM), drift tyre screech, click, and drift-score bank chime.
+7. **Tyre smoke, wet spray, falling sakura petals & skid marks** — Soft alpha particle textures + single-draw-call pooled wet skid trail ribbon (`SkidMarks`).
+8. **Chureito Pagoda, stone retaining wall, glowing lanterns, chevrons & `FUJI DRIFT` banners** — Lightweight procedural landmarks framing the opening Mount Fuji curve with mossy masonry PBR textures, vermilion lacquer trim, amber lantern glow, and crisp curve signs.
+9. **Engine, tyre screech & UI audio** — Synthesized seamless looping `.wav` engine (idle + high RPM), drift tyre screech, click, and drift-score bank chime.
 
 ---
 

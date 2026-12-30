@@ -2,8 +2,8 @@ extends Node3D
 class_name SkidMarks
 
 # Pooled dark rubber skid ribbon segments rendered as a single dynamic ArrayMesh (1 draw call on Android!)
-@export var max_segments: int = 380
-@export var strip_width: float = 0.28
+@export var max_segments: int = 420
+@export var strip_width: float = 0.36
 
 var _mesh_instance: MeshInstance3D
 var _mesh: ArrayMesh
@@ -86,8 +86,8 @@ func add_pair(left_pos: Vector3, right_pos: Vector3, right_vec: Vector3, intensi
 		_last_right = rp
 		return
 
-	var alpha := clampf(intensity * 0.56, 0.08, 0.58)
-	var col := Color(0.05, 0.05, 0.055, alpha)
+	var alpha := clampf(intensity * 0.70, 0.12, 0.72)
+	var col := Color(0.03, 0.03, 0.035, alpha)
 	var side := right_vec.normalized() * (strip_width * 0.5)
 
 	_push_quad(_last_left - side, _last_left + side, lp + side, lp - side, col)

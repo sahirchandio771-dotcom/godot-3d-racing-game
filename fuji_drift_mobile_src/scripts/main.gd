@@ -60,35 +60,36 @@ func _setup_sky_and_lighting() -> void:
 	var sky := Sky.new()
 	var sky_mat := PanoramaSkyMaterial.new()
 	sky_mat.panorama = load("res://assets/textures/cloud_sky.jpg") as Texture2D
-	sky_mat.energy_multiplier = 0.92
+	sky_mat.energy_multiplier = 0.90
 	sky.sky_material = sky_mat
 	env.sky = sky
-	env.sky_rotation = Vector3(0.0, deg_to_rad(92.0), 0.0)
+	env.sky_rotation = Vector3(0.0, deg_to_rad(106.0), 0.0)
 
-	# Warm golden-blue Fuji morning ambient & atmospheric mountain haze!
+	# Balanced golden-blue Fuji spring ambient (keeps hillsides rich green, zero white blowout!)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_color = Color(0.60, 0.72, 0.88)
-	env.ambient_light_sky_contribution = 0.64
-	env.ambient_light_energy = 0.40
+	env.ambient_light_color = Color(0.56, 0.66, 0.82)
+	env.ambient_light_sky_contribution = 0.56
+	env.ambient_light_energy = 0.34
 
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.70, 0.80, 0.90)
-	env.fog_density = 0.0018
-	env.fog_sky_affect = 0.12
+	env.fog_light_color = Color(0.70, 0.78, 0.90)
+	env.fog_density = 0.0012
+	env.fog_sky_affect = 0.04
 
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = 0.88
+	env.tonemap_exposure = 0.86
 	env.glow_enabled = false
 	world_env.environment = env
 
-	sun_light.light_color = Color(1.0, 0.91, 0.76)
-	sun_light.light_energy = 1.04
-	sun_light.rotation_degrees = Vector3(-30.0, -22.0, 0.0)
+	# Golden spring sun low ahead-right behind pagoda & sakura trees -> glints straight down wet road!
+	sun_light.light_color = Color(1.0, 0.88, 0.72)
+	sun_light.light_energy = 0.92
+	sun_light.rotation_degrees = Vector3(-22.0, -34.0, 0.0)
 	sun_light.shadow_enabled = true
 	sun_light.shadow_bias = 0.05
 	sun_light.shadow_normal_bias = 1.2
 	sun_light.shadow_blur = 0.0
-	sun_light.directional_shadow_max_distance = 72.0
+	sun_light.directional_shadow_max_distance = 76.0
 
 func _apply_graphics() -> void:
 	settings.apply_to_scene(

@@ -306,11 +306,14 @@ func clean_car() -> void:
 
 func _setup_particles() -> void:
 	var tex := load("res://assets/textures/smoke_puff.png") as Texture2D
-	_smoke_left = _make_smoke_emitter("SmokeLeft", _rear_left_local + Vector3(0.0, 0.14, 0.16), tex, 0.92, 2.35, Color(0.95, 0.96, 0.98, 0.68))
-	_smoke_right = _make_smoke_emitter("SmokeRight", _rear_right_local + Vector3(0.0, 0.14, 0.16), tex, 0.92, 2.35, Color(0.95, 0.96, 0.98, 0.68))
-	# Wet road water/dust spray kicked up when driving fast!
-	_spray_left = _make_smoke_emitter("SprayLeft", _rear_left_local + Vector3(0.0, 0.10, 0.25), tex, 0.42, 1.15, Color(0.76, 0.80, 0.84, 0.34))
-	_spray_right = _make_smoke_emitter("SprayRight", _rear_right_local + Vector3(0.0, 0.10, 0.25), tex, 0.42, 1.15, Color(0.76, 0.80, 0.84, 0.34))
+	_smoke_left = _make_smoke_emitter("SmokeLeft", _rear_left_local + Vector3(-0.08, 0.16, 0.18), tex, 1.15, 3.05, Color(0.95, 0.96, 0.99, 0.68))
+	_smoke_right = _make_smoke_emitter("SmokeRight", _rear_right_local + Vector3(0.08, 0.16, 0.18), tex, 1.15, 3.05, Color(0.95, 0.96, 0.99, 0.68))
+	_smoke_left.amount = 40; _smoke_right.amount = 40
+	_smoke_left.lifetime = 1.05; _smoke_right.lifetime = 1.05
+	_smoke_left.spread = 42.0; _smoke_right.spread = 42.0
+	# Wet road water/mist spray kicked up when driving fast!
+	_spray_left = _make_smoke_emitter("SprayLeft", _rear_left_local + Vector3(0.0, 0.10, 0.28), tex, 0.45, 1.25, Color(0.84, 0.89, 0.95, 0.26))
+	_spray_right = _make_smoke_emitter("SprayRight", _rear_right_local + Vector3(0.0, 0.10, 0.28), tex, 0.45, 1.25, Color(0.84, 0.89, 0.95, 0.26))
 	add_child(_smoke_left)
 	add_child(_smoke_right)
 	add_child(_spray_left)
