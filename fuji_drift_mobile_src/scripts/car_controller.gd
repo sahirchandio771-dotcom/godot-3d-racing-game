@@ -470,7 +470,13 @@ func _physics_process(delta: float) -> void:
 		hb_in = Input.is_action_pressed("handbrake")
 
 	steer_in = clampf(steer_in, -1.0, 1.0)
-	steer_visual = lerpf(steer_visual, steer_in, clampf(STEER_SPEED * delta, 0.0, 1.0))
+	# Progressive steering curve: razor-smooth small corrections & punchy full drifts!
+	var shaped_steer := signf(steer_in) * pow(absf(steer_in), 1.25)
+	steer_visual = lerpf(steer_visual, shaped_steer, clampf(STEER_SPEED * delta, 0.0, 1.0))
+
+	var on_dirt := false
+	if track_builder != null and track_builder.has_method("is_on_dirt_trail"):
+		on_dirt = bool(track_builder.call("is_on_dirt_trail", global_position))
 
 	var fwd := Vector3(-sin(heading_yaw), 0.0, -cos(heading_yaw))
 	var right := Vector3(cos(heading_yaw), 0.0, -sin(heading_yaw))
@@ -598,8 +604,8 @@ func _physics_process(delta: float) -> void:
 		if r > 0.05:
 			_wheel_spin_pivots[i].rotate_x(-forward_speed * delta / r)
 
-	# Progressive realistic dirt/road grime buildup on lower rear bumper & skirts as you drive & drift!
-	var dirt_rate := (0.008 * (hspd / 25.0)) + (0.035 if drifting else 0.0)
+	# Progressive realistic dirt/road grime buildup (faster on brown forest mountain trail!)
+	var dirt_rate := (0.025 if on_dirt else 0.008) * (hspd / 22.0) + (0.048 if (drifting and on_dirt) else (0.032 if drifting else 0.0))
 	dirt_amount = minf(1.0, dirt_amount + dirt_rate * delta)
 
 	var slip_deg := absf(rad_to_deg(drift_angle_rad))
@@ -613,11 +619,20 @@ func _physics_process(delta: float) -> void:
 	elif brk_in > 0.5 and forward_speed > 12.0:
 		skid_intensity = 0.35
 
+	var puff_col := Color(0.56, 0.44, 0.30, 0.56) if on_dirt else Color(0.95, 0.96, 0.98, 0.66)
+	var spray_col := Color(0.50, 0.38, 0.26, 0.40) if on_dirt else Color(0.80, 0.85, 0.90, 0.30)
+	for smk in [_smoke_left, _smoke_right]:
+		if smk and smk.mesh and smk.mesh.material is StandardMaterial3D:
+			(smk.mesh.material as StandardMaterial3D).albedo_color = puff_col
+	for spr in [_spray_left, _spray_right]:
+		if spr and spr.mesh and spr.mesh.material is StandardMaterial3D:
+			(spr.mesh.material as StandardMaterial3D).albedo_color = spray_col
+
 	if _smoke_left and _smoke_right:
 		_smoke_left.emitting = smoke_allowed and skid_intensity > 0.20
 		_smoke_right.emitting = smoke_allowed and skid_intensity > 0.20
 	if _spray_left and _spray_right:
-		var spraying := smoke_allowed and hspd > 11.0
+		var spraying := smoke_allowed and hspd > (7.0 if on_dirt else 12.0)
 		_spray_left.emitting = spraying
 		_spray_right.emitting = spraying
 

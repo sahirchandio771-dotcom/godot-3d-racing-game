@@ -9,6 +9,7 @@ extends Node3D
 @onready var hud: HUDController = $HUD
 
 var settings: GraphicsSettings
+var _refl_frame_toggle: bool = false
 
 func _ready() -> void:
 	settings = GraphicsSettings.new()
@@ -23,7 +24,7 @@ func _ready() -> void:
 	car.track_builder = track_builder
 	car.skid_marks = skid_marks
 	car.chase_camera = chase_cam
-	car.controls_locked = true # Parked hero car for live Start Screen!
+	car.controls_locked = true
 	car.set_paint_color(settings.get_paint_color())
 	car.set_muted(settings.muted)
 	car.reset_to_spawn(track_builder.get_spawn_transform())
@@ -47,7 +48,9 @@ func _ready() -> void:
 	_apply_graphics()
 
 func _process(_delta: float) -> void:
-	if track_builder and chase_cam:
+	# Update planar reflection only on alternate frames (HIGH preset) for silky smooth FPS!
+	_refl_frame_toggle = not _refl_frame_toggle
+	if _refl_frame_toggle and track_builder and chase_cam and settings and settings.quality == GraphicsSettings.Quality.HIGH:
 		track_builder.update_planar_reflection(chase_cam)
 
 func _setup_sky_and_lighting() -> void:
@@ -57,35 +60,35 @@ func _setup_sky_and_lighting() -> void:
 	var sky := Sky.new()
 	var sky_mat := PanoramaSkyMaterial.new()
 	sky_mat.panorama = load("res://assets/textures/cloud_sky.jpg") as Texture2D
-	sky_mat.energy_multiplier = 0.88
+	sky_mat.energy_multiplier = 0.92
 	sky.sky_material = sky_mat
 	env.sky = sky
-	# Align crisp blue sky, fluffy cumulus clouds & glowing morning sun right ahead (-Z)!
 	env.sky_rotation = Vector3(0.0, deg_to_rad(92.0), 0.0)
 
+	# Warm golden-blue Fuji morning ambient & atmospheric mountain haze!
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_color = Color(0.56, 0.70, 0.88)
-	env.ambient_light_sky_contribution = 0.65
-	env.ambient_light_energy = 0.36
+	env.ambient_light_color = Color(0.60, 0.72, 0.88)
+	env.ambient_light_sky_contribution = 0.64
+	env.ambient_light_energy = 0.40
 
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.60, 0.76, 0.92)
-	env.fog_density = 0.0011
-	env.fog_sky_affect = 0.06
+	env.fog_light_color = Color(0.70, 0.80, 0.90)
+	env.fog_density = 0.0018
+	env.fog_sky_affect = 0.12
 
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = 0.86
+	env.tonemap_exposure = 0.88
 	env.glow_enabled = false
 	world_env.environment = env
 
-	sun_light.light_color = Color(1.0, 0.94, 0.82)
-	sun_light.light_energy = 0.96
-	sun_light.rotation_degrees = Vector3(-34.0, -24.0, 0.0)
+	sun_light.light_color = Color(1.0, 0.91, 0.76)
+	sun_light.light_energy = 1.04
+	sun_light.rotation_degrees = Vector3(-30.0, -22.0, 0.0)
 	sun_light.shadow_enabled = true
-	sun_light.shadow_bias = 0.04
-	sun_light.shadow_normal_bias = 1.1
-	sun_light.shadow_blur = 1.6
-	sun_light.directional_shadow_max_distance = 135.0
+	sun_light.shadow_bias = 0.05
+	sun_light.shadow_normal_bias = 1.2
+	sun_light.shadow_blur = 0.0
+	sun_light.directional_shadow_max_distance = 72.0
 
 func _apply_graphics() -> void:
 	settings.apply_to_scene(

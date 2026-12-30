@@ -377,12 +377,12 @@ func _build_hud() -> void:
 	_tacho.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_drive_hud.add_child(_tacho)
 
-	# --- Multi-touch Driving Pads ---
-	_btn_left = _make_touch_pad("<", Vector2(20, -118), Vector2(96, 96), Control.PRESET_BOTTOM_LEFT, Color(0.08, 0.12, 0.18, 0.58))
-	_btn_right = _make_touch_pad(">", Vector2(130, -118), Vector2(96, 96), Control.PRESET_BOTTOM_LEFT, Color(0.08, 0.12, 0.18, 0.58))
-	_btn_hb = _make_touch_pad("DRIFT", Vector2(-318, -104), Vector2(86, 82), Control.PRESET_BOTTOM_RIGHT, Color(0.58, 0.34, 0.05, 0.64))
-	_btn_brake = _make_touch_pad("BRK", Vector2(-220, -110), Vector2(88, 88), Control.PRESET_BOTTOM_RIGHT, Color(0.56, 0.10, 0.10, 0.64))
-	_btn_gas = _make_touch_pad("GAS", Vector2(-118, -124), Vector2(100, 102), Control.PRESET_BOTTOM_RIGHT, Color(0.10, 0.44, 0.22, 0.68))
+	# --- Multi-touch Driving Pads (larger, ultra-responsive mobile layout!) ---
+	_btn_left = _make_touch_pad("<", Vector2(22, -128), Vector2(106, 106), Control.PRESET_BOTTOM_LEFT, Color(0.06, 0.10, 0.16, 0.62))
+	_btn_right = _make_touch_pad(">", Vector2(142, -128), Vector2(106, 106), Control.PRESET_BOTTOM_LEFT, Color(0.06, 0.10, 0.16, 0.62))
+	_btn_hb = _make_touch_pad("DRIFT", Vector2(-342, -110), Vector2(94, 88), Control.PRESET_BOTTOM_RIGHT, Color(0.66, 0.38, 0.04, 0.68))
+	_btn_brake = _make_touch_pad("BRK", Vector2(-236, -118), Vector2(96, 96), Control.PRESET_BOTTOM_RIGHT, Color(0.60, 0.10, 0.10, 0.68))
+	_btn_gas = _make_touch_pad("GAS", Vector2(-126, -132), Vector2(108, 110), Control.PRESET_BOTTOM_RIGHT, Color(0.10, 0.48, 0.24, 0.72))
 	for b in [_btn_left, _btn_right, _btn_hb, _btn_brake, _btn_gas]:
 		_drive_hud.add_child(b)
 

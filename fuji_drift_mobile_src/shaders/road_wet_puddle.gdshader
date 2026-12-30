@@ -6,9 +6,9 @@ uniform sampler2D roughness_tex : repeat_enable, filter_linear_mipmap;
 uniform sampler2D normal_tex : hint_normal, repeat_enable, filter_linear_mipmap;
 uniform sampler2D puddle_tex : repeat_enable, filter_linear_mipmap;
 uniform sampler2D sky_reflect_tex : source_color, repeat_enable, filter_linear_mipmap;
-uniform float normal_strength : hint_range(0.0, 2.0) = 0.78;
-uniform float puddle_strength : hint_range(0.0, 1.0) = 0.75;
-uniform float puddle_uv_scale = 0.14;
+uniform float normal_strength : hint_range(0.0, 2.0) = 0.88;
+uniform float puddle_strength : hint_range(0.0, 1.0) = 0.58;
+uniform float puddle_uv_scale = 0.032;
 
 varying vec3 world_pos;
 
@@ -21,31 +21,28 @@ void fragment() {
 	float rgh_base = texture(roughness_tex, UV).r;
 	vec3 n_map = texture(normal_tex, UV).rgb;
 
-	// Natural long damp/puddle patches on weathered asphalt (no harsh polka-dot edges!)
-	float puddle_raw = texture(puddle_tex, vec2(UV.x, world_pos.z * puddle_uv_scale)).r;
-	float puddle = smoothstep(0.14, 0.88, puddle_raw) * puddle_strength;
+	// Soft feathered morning-dew damp sheen along tire tracks & edges (no harsh polka-dot ovals!)
+	float p_raw = texture(puddle_tex, vec2(UV.x, world_pos.z * puddle_uv_scale)).r;
+	float damp = smoothstep(0.08, 0.92, p_raw) * puddle_strength;
 
-	// Flatten normal map inside glossy water puddles
-	vec3 flat_n = vec3(0.5, 0.5, 1.0);
-	NORMAL_MAP = mix(n_map, flat_n, puddle * 0.85);
-	NORMAL_MAP_DEPTH = normal_strength * (1.0 - puddle * 0.70);
+	NORMAL_MAP = mix(n_map, vec3(0.5, 0.5, 1.0), damp * 0.65);
+	NORMAL_MAP_DEPTH = normal_strength * (1.0 - damp * 0.55);
 
-	// Darken wet asphalt underneath puddles
-	vec3 wet_base = base * mix(1.0, 0.44, puddle);
+	vec3 wet_base = base * mix(1.0, 0.58, damp);
 
-	// Subtle equirectangular reflection of Fuji blue sky/clouds/sun inside puddles!
 	vec3 view_dir_w = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
-	vec3 refl_w = reflect(-view_dir_w, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz));
+	vec3 n_w = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	vec3 refl_w = reflect(-view_dir_w, n_w);
 	float u_sky = atan(refl_w.z, refl_w.x) / (2.0 * 3.14159265) + 0.5;
-	float v_sky = clamp(0.5 - asin(clamp(refl_w.y, -0.999, 0.999)) / 3.14159265, 0.04, 0.42);
-	vec3 sky_col = texture(sky_reflect_tex, vec2(u_sky, v_sky)).rgb * 0.60;
+	float v_sky = clamp(0.5 - asin(clamp(refl_w.y, -0.999, 0.999)) / 3.14159265, 0.06, 0.44);
+	vec3 sky_col = texture(sky_reflect_tex, vec2(u_sky, v_sky)).rgb * 0.62;
 
 	float ndotv = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
-	float fresnel = pow(1.0 - ndotv, 2.5);
-	float refl_mix = puddle * clamp(0.12 + fresnel * 0.44, 0.0, 0.48);
+	float fresnel = pow(1.0 - ndotv, 3.0);
+	float refl_mix = damp * clamp(0.06 + fresnel * 0.42, 0.0, 0.36);
 
 	ALBEDO = mix(wet_base, sky_col, refl_mix);
-	ROUGHNESS = mix(clamp(rgh_base * 0.82 + 0.22, 0.50, 0.96), 0.07, puddle);
-	METALLIC = mix(0.02, 0.10, puddle);
-	SPECULAR = mix(0.36, 0.88, puddle);
+	ROUGHNESS = mix(clamp(rgh_base * 0.80 + 0.22, 0.48, 0.95), 0.14, damp);
+	METALLIC = mix(0.02, 0.08, damp);
+	SPECULAR = mix(0.38, 0.82, damp);
 }
