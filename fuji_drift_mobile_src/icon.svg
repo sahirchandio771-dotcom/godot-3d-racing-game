@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2c7be5"/>
+      <stop offset="62%" stop-color="#9ad0f5"/>
+      <stop offset="100%" stop-color="#f2f6fb"/>
+    </linearGradient>
+    <linearGradient id="fuji" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4e6e94"/>
+      <stop offset="100%" stop-color="#243850"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="44" fill="url(#sky)"/>
+  <circle cx="192" cy="64" r="24" fill="#fff3c4" opacity="0.92"/>
+  <path d="M18 192 L96 86 Q128 70 160 86 L238 192 Z" fill="url(#fuji)"/>
+  <path d="M96 86 Q128 70 160 86 L148 112 L134 104 L128 118 L116 105 L106 112 Z" fill="#ffffff"/>
+  <path d="M0 190 Q128 166 256 190 L256 256 L0 256 Z" fill="#3a3f47"/>
+  <path d="M118 196 L138 196 L154 256 L102 256 Z" fill="#e6a938" opacity="0.9"/>
+  <circle cx="48" cy="144" r="24" fill="#f7b2c4" opacity="0.9"/>
+  <circle cx="72" cy="158" r="18" fill="#ffd1df" opacity="0.9"/>
+  <circle cx="208" cy="150" r="22" fill="#f7b2c4" opacity="0.9"/>
+  <text x="128" y="236" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="22" fill="#ffffff" letter-spacing="2">FUJI DRIFT</text>
+</svg>
