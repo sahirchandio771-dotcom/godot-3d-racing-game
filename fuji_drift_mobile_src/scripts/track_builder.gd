@@ -920,7 +920,7 @@ func _build_user_downloaded_assets() -> void:
 	var gazebo_scene := load("res://assets/models/props/wooden_gazebo_structure.glb") as PackedScene
 	if gazebo_scene:
 		var gz := _place_grounded_centered(gazebo_scene, "FujiOverlookGazebo", Vector3(13.8, 1.48, -64.0), -25.0, 5.6)
-		if gz: _fix_matte_tint(gz, Color(0.38, 0.27, 0.19), 260.0, true)
+		if gz: _fix_matte_tint(gz, Color(0.20, 0.13, 0.08), 260.0, true)
 
 	# 8. LAKE WOODEN BOAT PIERS, FISHING BOATS & CONCRETE BRIDGE (Photo 2 & 4!)
 	var pier_scene := load("res://assets/models/lake/simple_wooden_pier_or_dock.glb") as PackedScene
@@ -991,23 +991,69 @@ func _build_user_downloaded_assets() -> void:
 		_prepare_lake_terrain_model(t_node)
 		add_child(t_node)
 
-	# 15. ICONIC HUGE SNOW-CAPPED MOUNT FUJI towering right across the valley horizon!
+	# 15. ICONIC HUGE SNOW-CAPPED MOUNT FUJI positioned cleanly beyond the entire track (z = -780) so its apron NEVER clips the road/lake!
 	var fuji_scene := load("res://assets/models/terrain/mount_fuji_volcano_wide_area_model_-_japan.glb") as PackedScene
 	if fuji_scene:
 		var fuji := fuji_scene.instantiate() as Node3D
 		fuji.name = "MountFujiBackdrop"
-		fuji.scale = Vector3(0.024, 0.052, 0.024)
-		fuji.position = Vector3(-68.0, -22.0, -490.0)
+		fuji.scale = Vector3(0.029, 0.072, 0.029)
+		fuji.position = Vector3(-56.0, -18.0, -780.0)
 		fuji.rotation_degrees = Vector3(0.0, 18.0, 0.0)
 		var fmat := ShaderMaterial.new()
 		fmat.shader = load("res://shaders/mount_fuji.gdshader") as Shader
 		fmat.set_shader_parameter("rock_tex", load("res://assets/textures/fuji_rock.jpg") as Texture2D)
-		fmat.set_shader_parameter("snow_height", 104.0)
-		fmat.set_shader_parameter("peak_height", 171.0)
-		fmat.set_shader_parameter("peak_center", Vector2(-57.0, -491.3))
+		fmat.set_shader_parameter("snow_height", 118.0)
+		fmat.set_shader_parameter("peak_height", 225.0)
+		fmat.set_shader_parameter("peak_center", Vector2(-46.0, -781.0))
 		_apply_material_recursive(fuji, fmat)
 		_disable_shadows_recursive(fuji)
 		add_child(fuji)
+
+	_build_distant_mountain_ring()
+
+func _build_distant_mountain_ring() -> void:
+	# Continuous 360° layered forested mountain ranges sealing the valley horizon (zero floating Fuji base!)
+	var rings := [
+		{"name": "FoothillRangeInner", "center": Vector3(-30.0, -6.0, -140.0), "rx": 300.0, "rz": 265.0, "base_h": 28.0, "amp": 22.0, "col": Color(0.14, 0.25, 0.16), "seed": 1.3},
+		{"name": "FoothillRangeOuter", "center": Vector3(-42.0, -8.0, -175.0), "rx": 420.0, "rz": 370.0, "base_h": 42.0, "amp": 32.0, "col": Color(0.14, 0.23, 0.30), "seed": 3.7},
+	]
+	for cfg in rings:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var segs := 96
+		var c: Vector3 = cfg["center"]
+		var rx: float = cfg["rx"]; var rz: float = cfg["rz"]
+		var bh: float = cfg["base_h"]; var amp: float = cfg["amp"]; var sd: float = cfg["seed"]
+		for i in range(segs):
+			var a0 := float(i) / float(segs) * TAU
+			var a1 := float(i + 1) / float(segs) * TAU
+			# Leave a clean scenic low saddle right in front of Mount Fuji (north, a ≈ -PI/2) so Fuji towers grandly!
+			var h0 := bh + amp * (0.5 + 0.5 * sin(a0 * 5.0 + sd)) * (0.65 + 0.35 * cos(a0 * 11.0 - sd * 2.0))
+			var h1 := bh + amp * (0.5 + 0.5 * sin(a1 * 5.0 + sd)) * (0.65 + 0.35 * cos(a1 * 11.0 - sd * 2.0))
+			var d_n0 := absf(wrapf(a0 + PI * 0.5, -PI, PI))
+			var d_n1 := absf(wrapf(a1 + PI * 0.5, -PI, PI))
+			h0 *= lerpf(0.46, 1.0, smoothstep(0.0, 0.72, d_n0))
+			h1 *= lerpf(0.46, 1.0, smoothstep(0.0, 0.72, d_n1))
+			var p0_b := Vector3(c.x + cos(a0) * rx, c.y, c.z + sin(a0) * rz)
+			var p1_b := Vector3(c.x + cos(a1) * rx, c.y, c.z + sin(a1) * rz)
+			var p0_t := Vector3(c.x + cos(a0) * (rx + 42.0), c.y + h0, c.z + sin(a0) * (rz + 42.0))
+			var p1_t := Vector3(c.x + cos(a1) * (rx + 42.0), c.y + h1, c.z + sin(a1) * (rz + 42.0))
+			var u0 := float(i) * 0.25; var u1 := float(i + 1) * 0.25
+			_add_quad_uv(st, p0_b, p1_b, p1_t, p0_t, Vector2(u0, 1.0), Vector2(u1, 1.0), Vector2(u1, 0.0), Vector2(u0, 0.0))
+		st.generate_normals()
+		var mi := MeshInstance3D.new()
+		mi.name = cfg["name"]
+		mi.mesh = st.commit()
+		var mat := StandardMaterial3D.new()
+		mat.albedo_texture = load("res://assets/textures/ground_albedo.jpg") as Texture2D
+		mat.albedo_color = cfg["col"]
+		mat.roughness = 0.98
+		mat.metallic = 0.0
+		mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mi.material_override = mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
 
 func _build_multimesh_foliage_and_rocks() -> void:
 	var rng := RandomNumberGenerator.new()
@@ -1084,21 +1130,21 @@ func _build_multimesh_foliage_and_rocks() -> void:
 	var t_xforms: Array[Transform3D] = []
 	var f_xforms: Array[Transform3D] = []
 
-	for i in range(540):
+	for i in range(860):
 		var d: float; var side: float; var lat: float
-		if i < 180:
+		if i < 240:
 			d = rng.randf_range(0.0, 210.0)
 			side = 1.0 if i % 3 != 0 else -1.0
-			lat = rng.randf_range(38.0, 88.0) if side > 0.0 else rng.randf_range(24.0, 62.0)
-		elif i < 310:
+			lat = rng.randf_range(36.0, 88.0) if side > 0.0 else rng.randf_range(22.0, 62.0)
+		elif i < 420:
 			# Extra lush overhanging jungle bushes/trees framing the BROWN forest mountain dirt trail!
 			d = rng.randf_range(DIRT_START_M - 20.0, DIRT_END_M + 20.0)
 			side = 1.0 if i % 2 == 0 else -1.0
-			lat = rng.randf_range(8.5, 42.0)
+			lat = rng.randf_range(8.5, 48.0)
 		else:
 			d = rng.randf_range(0.0, total_length)
 			side = 1.0 if rng.randf() > 0.46 else -1.0
-			lat = rng.randf_range(38.0, 84.0) if (d < 200.0 and side > 0.0) else rng.randf_range(14.0, 60.0)
+			lat = rng.randf_range(36.0, 86.0) if (d < 200.0 and side > 0.0) else rng.randf_range(13.5, 72.0)
 		var s := get_sample_at_dist(d)
 		var wp := _terrain_point(s["pos"], s["right"], lat * side)
 		if d < 145.0 and side < 0.0 and lat < 23.0: continue
@@ -1371,13 +1417,13 @@ func _make_crossed_card_mesh(w: float, h: float) -> ArrayMesh:
 
 func _make_tiered_pine_foliage_mesh() -> ArrayMesh:
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	# 3 lush crossed tiers (half the alpha overdraw of 4x3 cards while looking equally dense!)
-	for tr in [{"y": 2.4, "w": 6.4, "h": 4.4}, {"y": 5.2, "w": 4.6, "h": 4.2}, {"y": 7.9, "w": 2.8, "h": 3.4}]:
-		var y0: float = tr["y"]; var hw: float = tr["w"] * 0.5; var hh: float = tr["h"] * 0.5
-		for ang_deg in [0.0, 90.0]:
+	# Full tall tapered Japanese Sugi cedar silhouette (3 intersecting angles = lush volume from every view!)
+	for tr in [{"y": 0.4, "w": 5.8, "h": 11.2}, {"y": 4.2, "w": 4.0, "h": 7.6}]:
+		var y0: float = tr["y"]; var hw: float = tr["w"] * 0.5; var h: float = tr["h"]
+		for ang_deg in [0.0, 60.0, 120.0]:
 			var a := deg_to_rad(ang_deg)
 			var dx := cos(a) * hw; var dz := sin(a) * hw
-			_add_quad_uv(st, Vector3(-dx, y0 - hh * 0.4, -dz), Vector3(dx, y0 - hh * 0.4, dz), Vector3(dx, y0 + hh, dz), Vector3(-dx, y0 + hh, -dz), Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0))
+			_add_quad_uv(st, Vector3(-dx, y0, -dz), Vector3(dx, y0, dz), Vector3(dx, y0 + h, dz), Vector3(-dx, y0 + h, -dz), Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0))
 	st.generate_normals(); return st.commit()
 
 func _make_jagged_rock_mesh() -> ArrayMesh:

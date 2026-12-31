@@ -7,10 +7,10 @@ enum Quality { LOW = 0, MEDIUM = 1, HIGH = 2 }
 
 const SAVE_PATH := "user://fuji_drift_settings.cfg"
 
-# Default MEDIUM: ultra-smooth 30-60 FPS on mid-range Android with crisp graphics & zero duplicate SubViewport lag!
-var quality: int = Quality.MEDIUM
+# Default HIGH: crisp 1.0 render scale, 2-split parallel shadows, planar reflection, ACES grading!
+var quality: int = Quality.HIGH
 var camera_distance: float = 4.25
-var car_paint_index: int = 1 # 1 = Fuji Blue
+var car_paint_index: int = 1 # 1 = Bayside Blue
 var muted: bool = false
 
 const PAINT_OPTIONS := [
@@ -23,7 +23,7 @@ const PAINT_OPTIONS := [
 func load_settings() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(SAVE_PATH) == OK:
-		quality = clampi(int(cfg.get_value("video", "quality", Quality.MEDIUM)), 0, 2)
+		quality = clampi(int(cfg.get_value("video", "quality", Quality.HIGH)), 0, 2)
 		camera_distance = clampf(float(cfg.get_value("camera", "distance", 4.25)), 3.55, 6.8)
 		car_paint_index = clampi(int(cfg.get_value("car", "paint", 1)), 0, PAINT_OPTIONS.size() - 1)
 		muted = bool(cfg.get_value("audio", "muted", false))
