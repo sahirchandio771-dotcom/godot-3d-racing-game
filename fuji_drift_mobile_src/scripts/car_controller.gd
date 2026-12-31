@@ -187,7 +187,7 @@ func _polish_materials_recursive(node: Node) -> void:
 				if mname.contains("r34_gt-r_paint") or mname.contains("ext_carpaint.004") or mname == "ext_carpaint":
 					var sh_mat := ShaderMaterial.new()
 					sh_mat.shader = paint_shader
-					sh_mat.set_shader_parameter("paint_color", Color(0.06, 0.25, 0.80)) # Bayside Blue TV2!
+					sh_mat.set_shader_parameter("paint_color", Color(0.025, 0.125, 0.56)) # Deep Bayside Blue TV2!
 					sh_mat.set_shader_parameter("dirt_noise_tex", dirt_tex)
 					sh_mat.set_shader_parameter("sky_reflect_tex", sky_tex)
 					sh_mat.set_shader_parameter("dirt_amount", 0.0)
@@ -200,20 +200,24 @@ func _polish_materials_recursive(node: Node) -> void:
 					mi.set_surface_override_material(s, pm)
 				elif mname.contains("red_glass") or mname.contains("ext_glass_light_int"):
 					var bm := StandardMaterial3D.new()
-					bm.albedo_color = Color(0.96, 0.04, 0.03)
+					bm.albedo_color = Color(0.62, 0.02, 0.02)
 					bm.emission_enabled = true
-					bm.emission = Color(1.0, 0.05, 0.02)
-					bm.emission_energy_multiplier = 2.6
-					bm.roughness = 0.10
+					bm.emission = Color(0.95, 0.04, 0.02)
+					bm.emission_energy_multiplier = 1.25
+					bm.roughness = 0.06
+					bm.clearcoat_enabled = true
+					bm.clearcoat = 1.0
 					mi.set_surface_override_material(s, bm)
 					_brake_materials.append(bm)
 				elif mname.contains("orange_glass"):
 					var om := StandardMaterial3D.new()
-					om.albedo_color = Color(0.95, 0.09, 0.04)
+					om.albedo_color = Color(0.76, 0.12, 0.02)
 					om.emission_enabled = true
-					om.emission = Color(1.0, 0.08, 0.02)
-					om.emission_energy_multiplier = 1.9
-					om.roughness = 0.12
+					om.emission = Color(1.0, 0.18, 0.02)
+					om.emission_energy_multiplier = 0.92
+					om.roughness = 0.08
+					om.clearcoat_enabled = true
+					om.clearcoat = 1.0
 					mi.set_surface_override_material(s, om)
 				elif mname.contains("ext_glass_light_ext") and p_nm_l.contains("rear"):
 					var rl := StandardMaterial3D.new()

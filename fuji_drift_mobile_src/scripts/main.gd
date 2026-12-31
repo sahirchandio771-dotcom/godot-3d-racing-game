@@ -60,36 +60,40 @@ func _setup_sky_and_lighting() -> void:
 	var sky := Sky.new()
 	var sky_mat := PanoramaSkyMaterial.new()
 	sky_mat.panorama = load("res://assets/textures/cloud_sky.jpg") as Texture2D
-	sky_mat.energy_multiplier = 0.90
+	sky_mat.energy_multiplier = 0.96
 	sky.sky_material = sky_mat
 	env.sky = sky
 	env.sky_rotation = Vector3(0.0, deg_to_rad(106.0), 0.0)
 
-	# Balanced golden-blue Fuji spring ambient (keeps hillsides rich green, zero white blowout!)
+	# Cool indigo ambient shadows vs warm golden diagonal sunlight (dramatic cinema contrast!)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_color = Color(0.56, 0.66, 0.82)
-	env.ambient_light_sky_contribution = 0.56
-	env.ambient_light_energy = 0.34
+	env.ambient_light_color = Color(0.28, 0.42, 0.68)
+	env.ambient_light_sky_contribution = 0.42
+	env.ambient_light_energy = 0.22
 
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.70, 0.78, 0.90)
-	env.fog_density = 0.0012
-	env.fog_sky_affect = 0.04
+	env.fog_light_color = Color(0.56, 0.70, 0.88)
+	env.fog_density = 0.00058
+	env.fog_sky_affect = 0.02
 
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = 0.86
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_exposure = 0.96
+	env.adjustment_enabled = true
+	env.adjustment_brightness = 0.98
+	env.adjustment_contrast = 1.18
+	env.adjustment_saturation = 1.20
 	env.glow_enabled = false
 	world_env.environment = env
 
-	# Golden spring sun low ahead-right behind pagoda & sakura trees -> glints straight down wet road!
-	sun_light.light_color = Color(1.0, 0.88, 0.72)
-	sun_light.light_energy = 0.92
-	sun_light.rotation_degrees = Vector3(-22.0, -34.0, 0.0)
+	# Golden diagonal morning sun casting crisp tree & house shadows right across the dark asphalt!
+	sun_light.light_color = Color(1.0, 0.90, 0.72)
+	sun_light.light_energy = 1.62
+	sun_light.rotation_degrees = Vector3(-26.0, -54.0, 0.0)
 	sun_light.shadow_enabled = true
-	sun_light.shadow_bias = 0.05
-	sun_light.shadow_normal_bias = 1.2
+	sun_light.shadow_bias = 0.03
+	sun_light.shadow_normal_bias = 0.85
 	sun_light.shadow_blur = 0.0
-	sun_light.directional_shadow_max_distance = 76.0
+	sun_light.directional_shadow_max_distance = 92.0
 
 func _apply_graphics() -> void:
 	settings.apply_to_scene(

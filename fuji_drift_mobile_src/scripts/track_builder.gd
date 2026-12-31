@@ -77,38 +77,39 @@ func _prepare_materials() -> void:
 	_road_mat.set_shader_parameter("normal_tex", load("res://assets/textures/road_normal.png") as Texture2D)
 	_road_mat.set_shader_parameter("puddle_tex", load("res://assets/textures/road_puddles.png") as Texture2D)
 	_road_mat.set_shader_parameter("sky_reflect_tex", sky_tex)
-	_road_mat.set_shader_parameter("wet_strength", 0.42)
+	_road_mat.set_shader_parameter("wet_strength", 0.28)
+	_road_mat.set_shader_parameter("normal_strength", 1.15)
 
 	# Rich dark damp muddy forest mountain off-road trail PBR (Photo 3 vibe!)
 	_dirt_road_mat = StandardMaterial3D.new()
 	_dirt_road_mat.albedo_texture = load("res://assets/textures/dirt_road_albedo.jpg") as Texture2D
-	_dirt_road_mat.albedo_color = Color(0.28, 0.22, 0.16)
+	_dirt_road_mat.albedo_color = Color(0.24, 0.19, 0.13)
 	_dirt_road_mat.roughness_texture = load("res://assets/textures/dirt_road_roughness.png") as Texture2D
 	_dirt_road_mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
-	_dirt_road_mat.roughness = 0.92
+	_dirt_road_mat.roughness = 0.94
 	_dirt_road_mat.metallic = 0.0
 	_dirt_road_mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 	_dirt_road_mat.normal_enabled = true
 	_dirt_road_mat.normal_texture = load("res://assets/textures/dirt_road_normal.png") as Texture2D
-	_dirt_road_mat.normal_scale = 1.05
+	_dirt_road_mat.normal_scale = 1.15
 	_dirt_road_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 
 	_curb_mat = StandardMaterial3D.new()
 	_curb_mat.albedo_texture = load("res://assets/textures/curb_concrete.jpg") as Texture2D
-	_curb_mat.albedo_color = Color(0.58, 0.58, 0.55)
+	_curb_mat.albedo_color = Color(0.50, 0.50, 0.47)
 	_curb_mat.roughness = 0.92
 
 	# Weathered brushed galvanized metal guardrail
 	_rail_mat = StandardMaterial3D.new()
 	_rail_mat.albedo_texture = load("res://assets/textures/guardrail_metal.jpg") as Texture2D
-	_rail_mat.albedo_color = Color(0.68, 0.70, 0.68)
+	_rail_mat.albedo_color = Color(0.62, 0.64, 0.62)
 	_rail_mat.metallic = 0.72
 	_rail_mat.roughness = 0.36
 
-	# Lush natural mossy green Japanese countryside hillside (zero bleached white glare!)
+	# Rich deep mossy green Japanese countryside hillside
 	_ground_mat = StandardMaterial3D.new()
 	_ground_mat.albedo_texture = load("res://assets/textures/ground_albedo.jpg") as Texture2D
-	_ground_mat.albedo_color = Color(0.30, 0.40, 0.22)
+	_ground_mat.albedo_color = Color(0.22, 0.31, 0.15)
 	_ground_mat.roughness_texture = load("res://assets/textures/ground_roughness.png") as Texture2D
 	_ground_mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
 	_ground_mat.roughness = 0.98
@@ -116,7 +117,7 @@ func _prepare_materials() -> void:
 	_ground_mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 	_ground_mat.normal_enabled = true
 	_ground_mat.normal_texture = load("res://assets/textures/ground_normal.png") as Texture2D
-	_ground_mat.normal_scale = 0.75
+	_ground_mat.normal_scale = 0.85
 	_ground_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 
 	_water_mat = ShaderMaterial.new()
@@ -623,12 +624,13 @@ func _build_reference_landmarks() -> void:
 		var z1 := lerpf(24.0, -70.0, float(i + 1) / float(wall_segs))
 		var cx0 := -4.0 * clampf((-z0 - 30.0) / 80.0, 0.0, 1.0)
 		var cx1 := -4.0 * clampf((-z1 - 30.0) / 80.0, 0.0, 1.0)
-		_add_wall_box(st_wall, Vector3(7.55 + cx0, -0.35, z0), Vector3(7.55 + cx1, -0.35, z1), 1.65, 0.78)
+		_add_wall_box(st_wall, Vector3(6.88 + cx0, -0.15, z0), Vector3(6.88 + cx1, -0.15, z1), 2.12, 0.72)
 	st_wall.generate_normals(); st_wall.generate_tangents()
 	var rwall := MeshInstance3D.new()
 	rwall.name = "MossyStoneRetainingWall"
 	rwall.mesh = st_wall.commit()
 	rwall.material_override = _wall_mat
+	rwall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	root.add_child(rwall)
 
 	# 2. Vintage Red Japanese Postbox (〒) on stone base (Photo 1 left!)
@@ -813,12 +815,17 @@ func _build_user_downloaded_assets() -> void:
 			{"n": "OldJapanHouse_Village", "p": Vector3(-19.5, 0.0, -112.0), "r": 82.0, "s": 0.016},
 		]:
 			var h := _place_grounded_centered(old_jp_scene, cfg["n"], cfg["p"], cfg["r"], cfg["s"])
-			if h: _optimize_static_prop(h, 280.0)
+			if h:
+				_optimize_static_prop(h, 280.0)
+				if cfg["n"] == "OldJapanHouse_LeftHero":
+					_enable_shadows_recursive(h)
 
 	var house_a_scene := load("res://assets/models/houses/dae_final_assignment_milestone_house.glb") as PackedScene
 	if house_a_scene:
 		var ha := _place_grounded_centered(house_a_scene, "JapaneseHouse_Left2", Vector3(-20.2, 0.0, -42.0), 90.0, 1.0)
-		if ha: _optimize_static_prop(ha, 280.0)
+		if ha:
+			_optimize_static_prop(ha, 280.0)
+			_enable_shadows_recursive(ha)
 		_place_along_track(house_a_scene, "JapaneseHouse_Village1", 285.0, -18.0, 90.0, 1.0)
 
 	var ep74_scene := load("res://assets/models/houses/episode_74_-_old_japanese_house.glb") as PackedScene
@@ -892,11 +899,11 @@ func _build_user_downloaded_assets() -> void:
 			{"p": Vector3(22.5, 2.1, -52.0), "s": 19.0, "r": 124.0},
 		]:
 			var ct := _place_grounded_centered(cedar_scene, "HeroSugiCedar", ccfg["p"], ccfg["r"], ccfg["s"])
-			if ct: _fix_matte_tint(ct, Color(0.28, 0.44, 0.24), 260.0)
+			if ct: _fix_matte_tint(ct, Color(0.20, 0.34, 0.17), 260.0, true)
 		for d in [430.0, 464.0, 498.0, 536.0, 574.0, 616.0, 660.0, 712.0]:
 			var side := 1.0 if int(d) % 2 == 0 else -1.0
 			var c_trail := _place_along_track(cedar_scene, "TrailSugi_" + str(int(d)), d, side * 11.5, fmod(d * 2.3, 360.0), randf_range(16.0, 20.0))
-			if c_trail: _fix_matte_tint(c_trail, Color(0.24, 0.40, 0.22), 220.0)
+			if c_trail: _fix_matte_tint(c_trail, Color(0.18, 0.32, 0.16), 220.0)
 
 	# 6. AUTHENTIC WOODEN UTILITY POLES (uploaded wooden_utility_pole__overhead_wires.glb!)
 	var wpole_scene := load("res://assets/models/props/wooden_utility_pole__overhead_wires.glb") as PackedScene
@@ -904,13 +911,16 @@ func _build_user_downloaded_assets() -> void:
 		for z_p in [-18.0, -52.0, -88.0, -124.0]:
 			var cx := -4.0 * clampf((-z_p - 30.0) / 80.0, 0.0, 1.0)
 			var up := _place_grounded_centered(wpole_scene, "WoodUtilityPoleR", Vector3(7.4 + cx, 0.0, z_p), 90.0, 1.78)
-			if up: _optimize_static_prop(up, 220.0)
+			if up:
+				_optimize_static_prop(up, 220.0)
+				if z_p >= -55.0:
+					_enable_shadows_recursive(up)
 
 	# 7. SCENIC OVERLOOK WOODEN GAZEBO (Photo 4!) overlooking the lake & Mount Fuji!
 	var gazebo_scene := load("res://assets/models/props/wooden_gazebo_structure.glb") as PackedScene
 	if gazebo_scene:
 		var gz := _place_grounded_centered(gazebo_scene, "FujiOverlookGazebo", Vector3(13.8, 1.48, -64.0), -25.0, 5.6)
-		if gz: _fix_matte_tint(gz, Color(0.46, 0.36, 0.28), 260.0)
+		if gz: _fix_matte_tint(gz, Color(0.38, 0.27, 0.19), 260.0, true)
 
 	# 8. LAKE WOODEN BOAT PIERS, FISHING BOATS & CONCRETE BRIDGE (Photo 2 & 4!)
 	var pier_scene := load("res://assets/models/lake/simple_wooden_pier_or_dock.glb") as PackedScene
@@ -1317,23 +1327,29 @@ func _optimize_static_prop(root: Node, vis_end: float) -> void:
 		mi.visibility_range_end = vis_end
 	for c in root.get_children(): _optimize_static_prop(c, vis_end)
 
-func _fix_matte_tint(root: Node, tint: Color, vis_end: float) -> void:
+func _fix_matte_tint(root: Node, tint: Color, vis_end: float, cast_sh: bool = false) -> void:
 	if root is MeshInstance3D:
 		var mi := root as MeshInstance3D
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cast_sh else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.visibility_range_end = vis_end
 		if mi.mesh:
 			for s in range(mi.mesh.get_surface_count()):
 				var mat := mi.get_active_material(s)
 				if mat is BaseMaterial3D:
 					var nm := (mat as BaseMaterial3D).duplicate() as BaseMaterial3D
+					nm.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
 					nm.albedo_color = tint
-					nm.roughness = 0.96
+					nm.roughness = 0.94
 					nm.metallic = 0.0
 					nm.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 					nm.cull_mode = BaseMaterial3D.CULL_DISABLED
 					mi.set_surface_override_material(s, nm)
-	for c in root.get_children(): _fix_matte_tint(c, tint, vis_end)
+	for c in root.get_children(): _fix_matte_tint(c, tint, vis_end, cast_sh)
+
+func _enable_shadows_recursive(root: Node) -> void:
+	if root is MeshInstance3D:
+		(root as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	for c in root.get_children(): _enable_shadows_recursive(c)
 
 func _disable_shadows_recursive(root: Node) -> void:
 	if root is MeshInstance3D:
