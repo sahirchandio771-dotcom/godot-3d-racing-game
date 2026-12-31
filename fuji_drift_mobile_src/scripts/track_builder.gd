@@ -25,6 +25,8 @@ var _curb_mat: StandardMaterial3D
 var _rail_mat: StandardMaterial3D
 var _ground_mat: StandardMaterial3D
 var _water_mat: ShaderMaterial
+var fuji_mat: ShaderMaterial
+var rain_particles: CPUParticles3D
 var _pole_mat: StandardMaterial3D
 var _wire_mat: StandardMaterial3D
 var _rock_mat: StandardMaterial3D
@@ -74,50 +76,46 @@ func _prepare_materials() -> void:
 	_road_mat.shader = load("res://shaders/road_wet_puddle.gdshader") as Shader
 	_road_mat.set_shader_parameter("albedo_tex", load("res://assets/textures/road_village_albedo.jpg") as Texture2D)
 	_road_mat.set_shader_parameter("roughness_tex", load("res://assets/textures/road_roughness.png") as Texture2D)
-	_road_mat.set_shader_parameter("normal_tex", load("res://assets/textures/road_normal.png") as Texture2D)
+	_road_mat.set_shader_parameter("normal_tex", load("res://assets/textures/cdw/asphalt_02_nor_gl_1k.jpg") as Texture2D)
 	_road_mat.set_shader_parameter("puddle_tex", load("res://assets/textures/road_puddles.png") as Texture2D)
 	_road_mat.set_shader_parameter("sky_reflect_tex", sky_tex)
-	_road_mat.set_shader_parameter("wet_strength", 0.28)
-	_road_mat.set_shader_parameter("normal_strength", 1.15)
+	_road_mat.set_shader_parameter("wet_strength", 0.72)
+	_road_mat.set_shader_parameter("normal_strength", 1.25)
 
-	# Rich dark damp muddy forest mountain off-road trail PBR (Photo 3 vibe!)
+	# Real 1K PolyHaven gravel_road PBR for the forest mountain off-road trail!
 	_dirt_road_mat = StandardMaterial3D.new()
-	_dirt_road_mat.albedo_texture = load("res://assets/textures/dirt_road_albedo.jpg") as Texture2D
-	_dirt_road_mat.albedo_color = Color(0.24, 0.19, 0.13)
-	_dirt_road_mat.roughness_texture = load("res://assets/textures/dirt_road_roughness.png") as Texture2D
-	_dirt_road_mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
-	_dirt_road_mat.roughness = 0.94
+	_dirt_road_mat.albedo_texture = load("res://assets/textures/cdw/gravel_road_diff_1k.jpg") as Texture2D
+	_dirt_road_mat.albedo_color = Color(0.56, 0.48, 0.38)
+	_dirt_road_mat.roughness = 0.90
 	_dirt_road_mat.metallic = 0.0
 	_dirt_road_mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 	_dirt_road_mat.normal_enabled = true
-	_dirt_road_mat.normal_texture = load("res://assets/textures/dirt_road_normal.png") as Texture2D
-	_dirt_road_mat.normal_scale = 1.15
+	_dirt_road_mat.normal_texture = load("res://assets/textures/cdw/gravel_road_nor_gl_1k.jpg") as Texture2D
+	_dirt_road_mat.normal_scale = 1.25
 	_dirt_road_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 
 	_curb_mat = StandardMaterial3D.new()
 	_curb_mat.albedo_texture = load("res://assets/textures/curb_concrete.jpg") as Texture2D
-	_curb_mat.albedo_color = Color(0.50, 0.50, 0.47)
+	_curb_mat.albedo_color = Color(0.52, 0.52, 0.49)
 	_curb_mat.roughness = 0.92
 
 	# Weathered brushed galvanized metal guardrail
 	_rail_mat = StandardMaterial3D.new()
 	_rail_mat.albedo_texture = load("res://assets/textures/guardrail_metal.jpg") as Texture2D
-	_rail_mat.albedo_color = Color(0.62, 0.64, 0.62)
+	_rail_mat.albedo_color = Color(0.64, 0.66, 0.64)
 	_rail_mat.metallic = 0.72
 	_rail_mat.roughness = 0.36
 
-	# Rich natural mossy earthy forest floor (uses new dark soil/moss PBR texture!)
+	# Real 1K PolyHaven forrest_ground_01 PBR for authentic Japanese mountain moss & pine soil!
 	_ground_mat = StandardMaterial3D.new()
-	_ground_mat.albedo_texture = load("res://assets/textures/ground_albedo.jpg") as Texture2D
-	_ground_mat.albedo_color = Color(0.58, 0.64, 0.52)
-	_ground_mat.roughness_texture = load("res://assets/textures/ground_roughness.png") as Texture2D
-	_ground_mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
-	_ground_mat.roughness = 0.98
+	_ground_mat.albedo_texture = load("res://assets/textures/cdw/forrest_ground_01_diff_1k.jpg") as Texture2D
+	_ground_mat.albedo_color = Color(0.52, 0.62, 0.44)
+	_ground_mat.roughness = 0.96
 	_ground_mat.metallic = 0.0
 	_ground_mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 	_ground_mat.normal_enabled = true
-	_ground_mat.normal_texture = load("res://assets/textures/ground_normal.png") as Texture2D
-	_ground_mat.normal_scale = 0.95
+	_ground_mat.normal_texture = load("res://assets/textures/cdw/forrest_ground_01_nor_gl_1k.jpg") as Texture2D
+	_ground_mat.normal_scale = 1.15
 	_ground_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 
 	_water_mat = ShaderMaterial.new()
@@ -133,9 +131,13 @@ func _prepare_materials() -> void:
 	_wire_mat.albedo_color = Color(0.05, 0.05, 0.06)
 	_wire_mat.roughness = 0.65
 
+	# Real 1K PolyHaven rock_face PBR for river boulders!
 	_rock_mat = StandardMaterial3D.new()
-	_rock_mat.albedo_texture = load("res://assets/textures/mossy_rock_albedo.jpg") as Texture2D
-	_rock_mat.albedo_color = Color(0.78, 0.84, 0.76)
+	_rock_mat.albedo_texture = load("res://assets/textures/cdw/rock_face_diff_1k.jpg") as Texture2D
+	_rock_mat.normal_enabled = true
+	_rock_mat.normal_texture = load("res://assets/textures/cdw/rock_face_nor_gl_1k.jpg") as Texture2D
+	_rock_mat.normal_scale = 1.15
+	_rock_mat.albedo_color = Color(0.72, 0.76, 0.74)
 	_rock_mat.roughness = 0.84
 	_rock_mat.metallic = 0.02
 
@@ -1013,10 +1015,12 @@ func _build_user_downloaded_assets() -> void:
 		fuji.rotation_degrees = Vector3(0.0, 18.0, 0.0)
 		var fmat := ShaderMaterial.new()
 		fmat.shader = load("res://shaders/mount_fuji.gdshader") as Shader
-		fmat.set_shader_parameter("rock_tex", load("res://assets/textures/fuji_rock.jpg") as Texture2D)
+		fmat.set_shader_parameter("rock_tex", load("res://assets/textures/cdw/rock_face_diff_1k.jpg") as Texture2D)
+		fmat.set_shader_parameter("snow_tex", load("res://assets/textures/cdw/snow_02_diff_1k.jpg") as Texture2D)
 		fmat.set_shader_parameter("snow_height", 118.0)
 		fmat.set_shader_parameter("peak_height", 225.0)
 		fmat.set_shader_parameter("peak_center", Vector2(-46.0, -781.0))
+		fuji_mat = fmat
 		_apply_material_recursive(fuji, fmat)
 		_disable_shadows_recursive(fuji)
 		add_child(fuji)
@@ -1057,7 +1061,7 @@ func _build_distant_mountain_ring() -> void:
 		mi.name = cfg["name"]
 		mi.mesh = st.commit()
 		var mat := StandardMaterial3D.new()
-		mat.albedo_texture = load("res://assets/textures/ground_albedo.jpg") as Texture2D
+		mat.albedo_texture = load("res://assets/textures/cdw/forrest_ground_01_diff_1k.jpg") as Texture2D
 		mat.albedo_color = cfg["col"]
 		mat.roughness = 0.98
 		mat.metallic = 0.0

@@ -101,17 +101,19 @@ func _physics_process(delta: float) -> void:
 	car_back = car_back.normalized()
 	var car_yaw := atan2(car_back.x, car_back.z)
 
-	# 1. Cinematic Start Screen camera gliding behind/beside parked Porsche showing Fuji, river & sakura!
+	# 1. Cinematic Start Screen intro swoop around the R34 GT-R showing Fuji, sakura & village!
 	if mode == Mode.TITLE:
 		_title_time += delta
-		var sway_deg := 14.0 * sin(_title_time * 0.28)
+		var intro := 1.0 - pow(1.0 - clampf(_title_time / 2.8, 0.0, 1.0), 3.0)
+		var sway_deg := lerpf(-48.0, 0.0, intro) + 9.0 * sin(_title_time * 0.34)
 		var yaw_rad := car_yaw + deg_to_rad(sway_deg)
-		var d := 5.65
-		var h := 1.72 + 0.10 * sin(_title_time * 0.4)
+		var d := lerpf(6.8, 4.95, intro)
+		var h := lerpf(1.22, 1.62, intro) + 0.08 * sin(_title_time * 0.45)
 		var off := Vector3(sin(yaw_rad) * d, h, cos(yaw_rad) * d)
 		global_position = car_pos + off
-		look_at(car_pos - car_back * 4.5 + Vector3.UP * 0.72, Vector3.UP)
-		fov = 56.0
+		var look_ahead_m := lerpf(1.2, 4.4, intro)
+		look_at(car_pos - car_back * look_ahead_m + Vector3.UP * 0.72, Vector3.UP)
+		fov = lerpf(50.0, 56.0, intro)
 		return
 
 	# 2. Full 360-degree Inspect Orbit camera around car (drag or slider!)

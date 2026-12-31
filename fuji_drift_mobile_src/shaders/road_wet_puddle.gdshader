@@ -22,21 +22,22 @@ void fragment() {
 	float rgh_base = texture(roughness_tex, UV).r;
 	vec3 n_map = texture(normal_tex, UV).rgb;
 
-	// Crisp organic rain puddles across asphalt road (distinct pools + dry cracked asphalt around them!)
-	float p_raw = texture(puddle_tex, vec2(UV.x, world_pos.z * 0.038)).r;
-	float puddle_mask = smoothstep(0.32, 0.70, p_raw);
-	float wetness = clamp(0.10 + puddle_mask * 0.90, 0.0, 1.0) * wet_strength;
-	float pool = puddle_mask * clamp(wet_strength * 1.15, 0.0, 1.0);
+	// Natural continuous dampness across tire tracks & rain-soaked asphalt (NO isolated cartoon white blobs!)
+	float damp_var = texture(puddle_tex, vec2(UV.x, world_pos.z * 0.028)).r;
+	float lane = fract(UV.x * 2.0);
+	float track = smoothstep(0.22, 0.0, abs(lane - 0.30)) + smoothstep(0.22, 0.0, abs(lane - 0.72));
+	float wetness = clamp(mix(0.32, 1.0, damp_var * 0.70 + track * 0.45) * wet_strength, 0.0, 1.0);
+	float pool = clamp((damp_var - 0.25) * 1.15 + track * 0.35, 0.0, 1.0) * wet_strength;
 
-	// Razor-smooth water surface inside puddles, rough crisp gravel aggregate outside puddles!
-	vec3 micro_n = (n_map - vec3(0.5, 0.5, 1.0)) * (1.0 - pool * 0.92);
+	// Keep crisp PolyHaven asphalt aggregate normal on drier strips, glassy smooth water sheen on wet tracks!
+	vec3 micro_n = (n_map - vec3(0.5, 0.5, 1.0)) * (1.0 - pool * 0.78);
 	NORMAL_MAP = vec3(0.5, 0.5, 1.0) + micro_n;
-	NORMAL_MAP_DEPTH = normal_strength * (1.0 - pool * 0.88);
+	NORMAL_MAP_DEPTH = normal_strength * (1.0 - pool * 0.68);
 
-	// Dampened rich dark charcoal asphalt base (wet spots darken dramatically like real rain-soaked stone!)
-	vec3 wet_base = base * mix(0.88, 0.34, wetness);
+	// Rich rain-darkened dark charcoal asphalt (subtle worn darker wheel tracks)
+	vec3 wet_base = base * mix(0.88, 0.44, wetness) * (1.0 - track * 0.14);
 
-	// Sky panorama fallback reflection
+	// Fallback procedural/panorama reflection
 	vec3 view_dir_w = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
 	vec3 n_w = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	vec3 refl_w = reflect(-view_dir_w, n_w);
@@ -44,18 +45,19 @@ void fragment() {
 	float v_sky = clamp(0.5 - asin(clamp(refl_w.y, -0.999, 0.999)) / 3.14159265, 0.06, 0.46);
 	vec3 sky_col = texture(sky_reflect_tex, vec2(u_sky, v_sky)).rgb;
 
-	// TRUE real-time planar mirror reflection of car, sakura trees, houses, poles & Mount Fuji!
-	vec2 ripple = (n_map.xy - vec2(0.5)) * 0.008 * pool;
+	// Smooth real-time planar reflection of R34 GT-R, houses, cherry blossoms, Mount Fuji & live clouds!
+	vec2 ripple = (n_map.xy - vec2(0.5)) * mix(0.012, 0.004, pool);
 	vec2 refl_uv = clamp(vec2(SCREEN_UV.x, 1.0 - SCREEN_UV.y) + ripple, vec2(0.002), vec2(0.998));
 	vec3 planar_col = texture(planar_reflect_tex, refl_uv).rgb;
-	vec3 refl_col = mix(sky_col * 0.82, planar_col, use_planar);
+	vec3 refl_col = mix(sky_col * 0.80, planar_col, use_planar);
 
 	float ndotv = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
-	float fresnel = pow(1.0 - ndotv, 2.2);
-	float refl_amt = clamp(pool * (0.28 + fresnel * 0.68) + wetness * fresnel * 0.16, 0.0, 0.86);
+	float fresnel = pow(1.0 - ndotv, 2.8);
+	// Realistic Schlick Fresnel: dark rich asphalt looking down, vivid mirror reflections at grazing angles!
+	float refl_amt = clamp((0.08 + fresnel * 0.68) * pool * 0.92 + wetness * fresnel * 0.18, 0.0, 0.72);
 
 	ALBEDO = mix(wet_base, refl_col, refl_amt);
-	ROUGHNESS = mix(clamp(rgh_base * 0.55 + 0.34, 0.40, 0.86), 0.03, pool);
-	METALLIC = mix(0.0, 0.25, pool);
-	SPECULAR = mix(0.45, 1.0, max(pool, wetness * 0.5));
+	ROUGHNESS = mix(clamp(rgh_base * 0.52 + 0.34, 0.42, 0.88), 0.05, pool);
+	METALLIC = mix(0.0, 0.22, pool);
+	SPECULAR = mix(0.42, 1.0, wetness);
 }

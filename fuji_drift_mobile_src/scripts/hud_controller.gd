@@ -12,6 +12,8 @@ signal mute_toggled(muted: bool)
 signal camera_cycle_requested
 signal orbit_drag(dx: float, dy: float)
 signal orbit_angle_set(deg: float)
+signal time_cycle_requested
+signal rain_toggle_requested
 
 var car: CarController = null
 var settings: GraphicsSettings = null
@@ -27,6 +29,8 @@ var _mouse_orbiting: bool = false
 
 # UI nodes
 var _title_overlay: Control
+var _play_btn: Button
+var _title_anim_t: float = 0.0
 var _drive_hud: Control
 var _tacho: TachometerDial
 var _score_label: Label
@@ -38,6 +42,8 @@ var _popup_label: Label
 var _popup_timer: float = 0.0
 var _compass_label: Label
 var _cam_btn: Button
+var _time_btn: Button
+var _rain_btn: Button
 var _mute_btn: Button
 var _fps_label: Label
 var _orbit_bar: Control
@@ -55,6 +61,8 @@ var _btn_gas: Control
 var _btn_brake: Control
 var _btn_hb: Control
 var _click_player: AudioStreamPlayer
+var _font_bold: Font
+var _font_semi: Font
 
 func _ready() -> void:
 	layer = 5
@@ -102,88 +110,62 @@ func _update_screen_visibility() -> void:
 	if _orbit_bar: _orbit_bar.visible = (not in_title and chase_camera != null and chase_camera.mode == ChaseCamera.Mode.ORBIT_360)
 
 func _build_hud() -> void:
+	_font_bold = load("res://assets/fonts/Inter-ExtraBold.ttf") as Font
+	_font_semi = load("res://assets/fonts/Inter-SemiBold.ttf") as Font
+
 	var root := Control.new()
 	root.name = "HUDRoot"
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 
-	# ========================= START / TITLE SCREEN =========================
+	# ========================= CLEAN CINEMATIC START SCREEN =========================
+	# ZERO top header text clutter — pure unobstructed view of R34 GT-R, village, sakura & Mount Fuji!
 	_title_overlay = Control.new()
 	_title_overlay.name = "TitleOverlay"
 	_title_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_title_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_title_overlay)
 
-	# Subtle top logo banner (lets the full sunlit Fuji scene & Porsche breathe!)
-	var t_box := VBoxContainer.new()
-	t_box.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	t_box.offset_top = 8
-	t_box.offset_bottom = 96
-	t_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	t_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_title_overlay.add_child(t_box)
-
-	var t_main := Label.new()
-	t_main.text = "FUJI DRIFT"
-	t_main.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	t_main.add_theme_font_size_override("font_size", 46)
-	t_main.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.99))
-	t_main.add_theme_color_override("font_outline_color", Color(0.03, 0.09, 0.22, 0.72))
-	t_main.add_theme_constant_override("outline_size", 5)
-	t_main.add_theme_color_override("font_shadow_color", Color(0.02, 0.06, 0.16, 0.88))
-	t_main.add_theme_constant_override("shadow_offset_y", 3)
-	t_box.add_child(t_main)
-
-	var t_sub := Label.new()
-	t_sub.text = "SKYLINE GT-R R34 V-SPEC II  •  FUJI VILLAGE"
-	t_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	t_sub.add_theme_font_size_override("font_size", 14)
-	t_sub.add_theme_color_override("font_color", Color(1.0, 0.86, 0.28, 0.98))
-	t_sub.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.70))
-	t_sub.add_theme_constant_override("outline_size", 3)
-	t_sub.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.88))
-	t_sub.add_theme_constant_override("shadow_offset_y", 2)
-	t_box.add_child(t_sub)
-
-	# Prominent START GAME button near bottom (below Porsche so full car shines!)
 	var b_wrap := VBoxContainer.new()
 	b_wrap.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	b_wrap.offset_top = -104
-	b_wrap.offset_bottom = -16
+	b_wrap.offset_top = -126
+	b_wrap.offset_bottom = -20
 	b_wrap.alignment = BoxContainer.ALIGNMENT_END
-	b_wrap.add_theme_constant_override("separation", 8)
+	b_wrap.add_theme_constant_override("separation", 10)
 	b_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_title_overlay.add_child(b_wrap)
 
 	var start_center := CenterContainer.new()
 	start_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var start_btn := Button.new()
-	start_btn.text = "START GAME"
-	start_btn.custom_minimum_size = Vector2(256, 48)
-	start_btn.focus_mode = Control.FOCUS_NONE
-	start_btn.add_theme_font_size_override("font_size", 21)
-	start_btn.add_theme_color_override("font_color", Color(0.06, 0.08, 0.12))
-	start_btn.add_theme_stylebox_override("normal", _make_pill_style(Color(1.0, 0.80, 0.16, 0.96), Color(1.0, 0.95, 0.72, 1.0), 3, 14))
-	start_btn.add_theme_stylebox_override("hover", _make_pill_style(Color(1.0, 0.88, 0.34, 1.0), Color(1, 1, 1, 1), 3, 14))
-	start_btn.add_theme_stylebox_override("pressed", _make_pill_style(Color(0.90, 0.68, 0.08, 1.0), Color(1, 1, 1, 1), 3, 14))
-	start_btn.pressed.connect(func():
+	_play_btn = Button.new()
+	_play_btn.text = "PLAY"
+	_play_btn.custom_minimum_size = Vector2(236, 56)
+	_play_btn.pivot_offset = Vector2(118, 28)
+	_play_btn.focus_mode = Control.FOCUS_NONE
+	if _font_bold: _play_btn.add_theme_font_override("font", _font_bold)
+	_play_btn.add_theme_font_size_override("font_size", 24)
+	_play_btn.add_theme_color_override("font_color", Color(0.05, 0.07, 0.12))
+	_play_btn.add_theme_stylebox_override("normal", _make_pill_style(Color(1.0, 0.80, 0.16, 0.96), Color(1.0, 0.96, 0.78, 1.0), 2, 28))
+	_play_btn.add_theme_stylebox_override("hover", _make_pill_style(Color(1.0, 0.88, 0.36, 1.0), Color(1, 1, 1, 1), 2, 28))
+	_play_btn.add_theme_stylebox_override("pressed", _make_pill_style(Color(0.90, 0.66, 0.06, 1.0), Color(1, 1, 1, 1), 2, 28))
+	_play_btn.pressed.connect(func():
 		_play_click()
 		start_gameplay()
 	)
-	start_center.add_child(start_btn)
+	start_center.add_child(_play_btn)
 	b_wrap.add_child(start_center)
 
 	var sub_row := HBoxContainer.new()
 	sub_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	sub_row.add_theme_constant_override("separation", 14)
-	var s_btn := _make_icon_btn("SETTINGS", 120)
+	var s_btn := _make_icon_btn("SETTINGS", 118)
 	s_btn.pressed.connect(func():
 		_play_click()
 		_settings_overlay.visible = true
 		_sync_settings_ui()
 	)
-	var o_btn := _make_icon_btn("360° VIEW", 120)
+	var o_btn := _make_icon_btn("360° VIEW", 118)
 	o_btn.pressed.connect(func():
 		_play_click()
 		start_gameplay()
@@ -203,45 +185,21 @@ func _build_hud() -> void:
 	_drive_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_drive_hud)
 
-	# --- TOP-LEFT: Event Badge + Minimap (matches reference qmpx00.png!) ---
-	var badge := PanelContainer.new()
-	badge.position = Vector2(18, 12)
-	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	badge.add_theme_stylebox_override("panel", _make_pill_style(Color(0.05, 0.08, 0.14, 0.68), Color(1.0, 1.0, 1.0, 0.25), 1, 6))
-	var b_vb := VBoxContainer.new()
-	b_vb.add_theme_constant_override("separation", 1)
-	var title_l := Label.new()
-	title_l.text = "FUJI DRIFT"
-	title_l.add_theme_font_size_override("font_size", 14)
-	title_l.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0))
-	var pos_l := Label.new()
-	pos_l.text = "Pos: 1/1"
-	pos_l.add_theme_font_size_override("font_size", 11)
-	pos_l.add_theme_color_override("font_color", Color(0.92, 0.95, 0.99, 0.92))
-	var car_l := Label.new()
-	car_l.text = "Lap: 1/1"
-	car_l.add_theme_font_size_override("font_size", 11)
-	car_l.add_theme_color_override("font_color", Color(0.92, 0.95, 0.99, 0.92))
-	b_vb.add_child(title_l)
-	b_vb.add_child(pos_l)
-	b_vb.add_child(car_l)
-	badge.add_child(b_vb)
-	_drive_hud.add_child(badge)
-
-	_fps_label = Label.new()
-	_fps_label.position = Vector2(22, 82)
-	_fps_label.text = "FPS --"
-	_fps_label.add_theme_font_size_override("font_size", 10)
-	_fps_label.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0, 0.68))
-	_fps_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.75))
-	_drive_hud.add_child(_fps_label)
-
-	# Compact track minimap below badge
+	# --- TOP-LEFT: Clean Minimal Track Minimap + FPS (NO FUJI DRIFT text box!) ---
 	_minimap = MinimapControl.new()
-	_minimap.position = Vector2(18, 98)
-	_minimap.size = Vector2(96, 96)
+	_minimap.position = Vector2(18, 16)
+	_minimap.size = Vector2(104, 104)
 	_minimap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_drive_hud.add_child(_minimap)
+
+	_fps_label = Label.new()
+	_fps_label.position = Vector2(22, 124)
+	_fps_label.text = "FPS --"
+	if _font_semi: _fps_label.add_theme_font_override("font", _font_semi)
+	_fps_label.add_theme_font_size_override("font_size", 11)
+	_fps_label.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0, 0.72))
+	_fps_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.75))
+	_drive_hud.add_child(_fps_label)
 
 	# --- TOP-CENTER: 360° Camera Switch & Angle Bar ---
 	_orbit_bar = PanelContainer.new()
@@ -272,18 +230,32 @@ func _build_hud() -> void:
 	_orbit_bar.add_child(ob_hb)
 	_drive_hud.add_child(_orbit_bar)
 
-	# --- TOP-RIGHT: CAM/360° + Compass + SFX + RST + Pause ---
+	# --- TOP-RIGHT: Time + Rain + CAM/360° + Compass + SFX + RST + Pause ---
 	var top_r := HBoxContainer.new()
 	top_r.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	top_r.offset_left = -365
+	top_r.offset_left = -580
 	top_r.offset_right = -14
-	top_r.offset_top = 12
-	top_r.offset_bottom = 50
+	top_r.offset_top = 14
+	top_r.offset_bottom = 52
 	top_r.alignment = BoxContainer.ALIGNMENT_END
-	top_r.add_theme_constant_override("separation", 6)
+	top_r.add_theme_constant_override("separation", 8)
 	_drive_hud.add_child(top_r)
 
-	_cam_btn = _make_icon_btn("CAM: CHASE", 104)
+	_time_btn = _make_icon_btn("DAY", 74)
+	_time_btn.pressed.connect(func():
+		_play_click()
+		emit_signal("time_cycle_requested")
+	)
+	top_r.add_child(_time_btn)
+
+	_rain_btn = _make_icon_btn("CLEAR", 72)
+	_rain_btn.pressed.connect(func():
+		_play_click()
+		emit_signal("rain_toggle_requested")
+	)
+	top_r.add_child(_rain_btn)
+
+	_cam_btn = _make_icon_btn("CAM: CHASE", 108)
 	_cam_btn.pressed.connect(func():
 		_play_click()
 		emit_signal("camera_cycle_requested")
@@ -292,11 +264,13 @@ func _build_hud() -> void:
 
 	_compass_label = Label.new()
 	_compass_label.text = "N"
-	_compass_label.custom_minimum_size = Vector2(30, 36)
+	_compass_label.custom_minimum_size = Vector2(34, 36)
 	_compass_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_compass_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	if _font_bold: _compass_label.add_theme_font_override("font", _font_bold)
 	_compass_label.add_theme_font_size_override("font_size", 13)
 	_compass_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.25))
+	_compass_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
 	top_r.add_child(_compass_label)
 
 	_mute_btn = _make_icon_btn("SFX", 44)
@@ -352,8 +326,8 @@ func _build_hud() -> void:
 	score_box.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	score_box.offset_left = 20
 	score_box.offset_right = 270
-	score_box.offset_top = -188
-	score_box.offset_bottom = -124
+	score_box.offset_top = -208
+	score_box.offset_bottom = -144
 	score_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_drive_hud.add_child(score_box)
 
@@ -378,20 +352,52 @@ func _build_hud() -> void:
 	sub_hb.add_child(_lap_label); sub_hb.add_child(_timer_label); sub_hb.add_child(_drift_dist_label)
 	score_box.add_child(sub_hb)
 
-	# --- BOTTOM-RIGHT: Tachometer Dial ---
+	# --- BOTTOM-RIGHT: Modern Tachometer Dial cleanly above pedals ---
 	_tacho = TachometerDial.new()
 	_tacho.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	_tacho.offset_left = -180; _tacho.offset_right = -16
-	_tacho.offset_top = -296; _tacho.offset_bottom = -132
+	_tacho.offset_left = -168; _tacho.offset_right = -14
+	_tacho.offset_top = -352; _tacho.offset_bottom = -198
 	_tacho.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_drive_hud.add_child(_tacho)
 
-	# --- Multi-touch Driving Pads (larger, ultra-responsive mobile layout!) ---
-	_btn_left = _make_touch_pad("<", Vector2(22, -128), Vector2(106, 106), Control.PRESET_BOTTOM_LEFT, Color(0.06, 0.10, 0.16, 0.62))
-	_btn_right = _make_touch_pad(">", Vector2(142, -128), Vector2(106, 106), Control.PRESET_BOTTOM_LEFT, Color(0.06, 0.10, 0.16, 0.62))
-	_btn_hb = _make_touch_pad("DRIFT", Vector2(-342, -110), Vector2(94, 88), Control.PRESET_BOTTOM_RIGHT, Color(0.66, 0.38, 0.04, 0.68))
-	_btn_brake = _make_touch_pad("BRK", Vector2(-236, -118), Vector2(96, 96), Control.PRESET_BOTTOM_RIGHT, Color(0.60, 0.10, 0.10, 0.68))
-	_btn_gas = _make_touch_pad("GAS", Vector2(-126, -132), Vector2(108, 110), Control.PRESET_BOTTOM_RIGHT, Color(0.10, 0.48, 0.24, 0.72))
+	# --- Realistic Mobile Controls: Ergonomic Steering Arrows (Left) + Sculpted Gas & Brake Pedals (Right) ---
+	var arr_l := ArrowPadControl.new()
+	arr_l.is_right = false
+	arr_l.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	arr_l.offset_left = 24; arr_l.offset_right = 140
+	arr_l.offset_top = -134; arr_l.offset_bottom = -22
+	arr_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_btn_left = arr_l
+
+	var arr_r := ArrowPadControl.new()
+	arr_r.is_right = true
+	arr_r.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	arr_r.offset_left = 156; arr_r.offset_right = 272
+	arr_r.offset_top = -134; arr_r.offset_bottom = -22
+	arr_r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_btn_right = arr_r
+
+	# Tall sculpted metallic/rubber ACCELERATOR (Gas) Pedal
+	var p_gas := PedalControl.new()
+	p_gas.is_brake = false
+	p_gas.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	p_gas.offset_left = -114; p_gas.offset_right = -24
+	p_gas.offset_top = -192; p_gas.offset_bottom = -20
+	p_gas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_btn_gas = p_gas
+
+	# Smaller wider sculpted BRAKE Pedal right next to Gas
+	var p_brk := PedalControl.new()
+	p_brk.is_brake = true
+	p_brk.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	p_brk.offset_left = -228; p_brk.offset_right = -132
+	p_brk.offset_top = -124; p_brk.offset_bottom = -20
+	p_brk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_btn_brake = p_brk
+
+	# Sleek compact DRIFT/Handbrake pill tucked neatly above Brake pedal
+	_btn_hb = _make_touch_pad("DRIFT", Vector2(-228, -192), Vector2(96, 56), Control.PRESET_BOTTOM_RIGHT, Color(0.82, 0.48, 0.06, 0.78))
+
 	for b in [_btn_left, _btn_right, _btn_hb, _btn_brake, _btn_gas]:
 		_drive_hud.add_child(b)
 
@@ -633,9 +639,17 @@ func _recompute_touch_inputs() -> void:
 	_update_pad_visual(_btn_hb, _active_state["handbrake"])
 
 func _update_pad_visual(ctrl: Control, pressed: bool) -> void:
-	if ctrl:
+	if ctrl == null:
+		return
+	if ctrl.has_method("set_pressed_visual"):
+		ctrl.call("set_pressed_visual", pressed)
+	else:
 		ctrl.modulate = Color(1.25, 1.25, 1.25, 1.0) if pressed else Color(1.0, 1.0, 1.0, 0.88)
 		ctrl.scale = Vector2(0.95, 0.95) if pressed else Vector2.ONE
+
+func update_env_labels(time_name: String, rain_on: bool) -> void:
+	if _time_btn: _time_btn.text = time_name
+	if _rain_btn: _rain_btn.text = "RAIN" if rain_on else "CLEAR"
 
 func _on_drift_banked(amount: int, mult: int) -> void:
 	_popup_label.text = "+%s PTS  (x%d)" % [_fmt_int(amount), mult]
@@ -654,6 +668,12 @@ func _on_lap_completed(t: float, lnum: int) -> void:
 
 func _process(delta: float) -> void:
 	if in_title:
+		_title_anim_t += delta
+		if _play_btn:
+			var fade := clampf((_title_anim_t - 0.15) / 0.85, 0.0, 1.0)
+			var pulse := 1.0 + 0.045 * sin(_title_anim_t * 3.2)
+			_play_btn.modulate.a = fade
+			_play_btn.scale = Vector2.ONE * (lerpf(0.86, 1.0, fade) * pulse)
 		return
 	if _popup_timer > 0.0:
 		_popup_timer -= delta
@@ -689,6 +709,71 @@ func _fmt_time(t: float) -> String:
 	return "%d:%02d.%02d" % [int(t) / 60, int(t) % 60, int(fmod(t, 1.0) * 100.0)]
 
 
+class PedalControl extends Control:
+	var is_brake: bool = false
+	var _pressed: bool = false
+
+	func set_pressed_visual(p: bool) -> void:
+		if _pressed != p:
+			_pressed = p
+			queue_redraw()
+
+	func _draw() -> void:
+		var w := size.x; var h := size.y
+		var press_y := 6.0 if _pressed else 0.0
+		var body_rect := Rect2(4.0, 4.0 + press_y, w - 8.0, h - 10.0 - press_y * 0.5)
+		# Dark carbon/rubber pedal housing
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.11, 0.13, 0.16, 0.90) if not _pressed else (Color(0.28, 0.09, 0.09, 0.96) if is_brake else Color(0.08, 0.24, 0.15, 0.96))
+		sb.border_color = (Color(0.95, 0.28, 0.24, 0.92) if is_brake else Color(0.26, 0.92, 0.52, 0.92)) if _pressed else Color(0.76, 0.80, 0.86, 0.52)
+		sb.set_border_width_all(2)
+		sb.set_corner_radius_all(12 if is_brake else 10)
+		sb.shadow_color = Color(0, 0, 0, 0.55)
+		sb.shadow_size = 4 if not _pressed else 1
+		sb.shadow_offset = Vector2(0, 4 if not _pressed else 1)
+		draw_style_box(sb, body_rect)
+
+		# Brushed aluminum outer plate highlight
+		var plate := body_rect.grow(-7.0)
+		draw_rect(plate, Color(0.24, 0.27, 0.32, 0.72), true)
+		# Realistic rubber grip ribs across pedal!
+		var rib_cnt := 4 if is_brake else 7
+		for i in range(rib_cnt):
+			var t := float(i + 1) / float(rib_cnt + 1)
+			var ry := plate.position.y + plate.size.y * t
+			draw_line(Vector2(plate.position.x + 6, ry), Vector2(plate.end.x - 6, ry), Color(0.05, 0.06, 0.08, 0.92), 6.0 if is_brake else 5.0)
+			draw_line(Vector2(plate.position.x + 6, ry - 2.5), Vector2(plate.end.x - 6, ry - 2.5), Color(0.72, 0.76, 0.82, 0.34), 1.5)
+
+
+class ArrowPadControl extends Control:
+	var is_right: bool = false
+	var _pressed: bool = false
+
+	func set_pressed_visual(p: bool) -> void:
+		if _pressed != p:
+			_pressed = p
+			queue_redraw()
+
+	func _draw() -> void:
+		var w := size.x; var h := size.y
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.14, 0.22, 0.34, 0.84) if _pressed else Color(0.05, 0.08, 0.14, 0.58)
+		sb.border_color = Color(1.0, 0.86, 0.28, 0.96) if _pressed else Color(1.0, 1.0, 1.0, 0.38)
+		sb.set_border_width_all(2)
+		sb.set_corner_radius_all(20)
+		draw_style_box(sb, Rect2(Vector2.ZERO, size))
+		# Crisp sculpted chevron arrow
+		var cx := w * 0.5; var cy := h * 0.5
+		var d := 1.0 if is_right else -1.0
+		var col := Color(1.0, 0.92, 0.52, 1.0) if _pressed else Color(0.96, 0.98, 1.0, 0.94)
+		var pts := PackedVector2Array([
+			Vector2(cx - d * 14.0, cy - 26.0),
+			Vector2(cx + d * 16.0, cy),
+			Vector2(cx - d * 14.0, cy + 26.0),
+		])
+		draw_polyline(pts, col, 6.5, true)
+
+
 class MinimapControl extends Control:
 	var _pts: PackedVector2Array = PackedVector2Array()
 	var _car_pt: Vector2 = Vector2.ZERO
@@ -702,24 +787,28 @@ class MinimapControl extends Control:
 				mn.x = minf(mn.x, p.x); mn.y = minf(mn.y, p.z)
 				mx.x = maxf(mx.x, p.x); mx.y = maxf(mx.y, p.z)
 			var sz := mx - mn
-			var scale := 72.0 / maxf(sz.x, sz.y)
+			var scale := 78.0 / maxf(sz.x, sz.y)
 			var ctr := (mn + mx) * 0.5
 			for i in range(0, samples.size(), 4):
 				var p: Vector3 = samples[i]["pos"]
-				_pts.append(Vector2(48.0, 48.0) + (Vector2(p.x, p.z) - ctr) * scale)
+				_pts.append(Vector2(52.0, 52.0) + (Vector2(p.x, p.z) - ctr) * scale)
 			set_meta("ctr", ctr)
 			set_meta("scale", scale)
 			_ready_pts = true
 		if _ready_pts:
 			var ctr: Vector2 = get_meta("ctr")
 			var sc: float = get_meta("scale")
-			_car_pt = Vector2(48.0, 48.0) + (Vector2(car_pos.x, car_pos.z) - ctr) * sc
+			_car_pt = Vector2(52.0, 52.0) + (Vector2(car_pos.x, car_pos.z) - ctr) * sc
 		queue_redraw()
 
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(0.04, 0.08, 0.14, 0.56), true)
-		draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1, 0.35), false, 1.5)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.04, 0.07, 0.12, 0.62)
+		sb.border_color = Color(1, 1, 1, 0.25)
+		sb.set_border_width_all(1)
+		sb.set_corner_radius_all(14)
+		draw_style_box(sb, Rect2(Vector2.ZERO, size))
 		if _pts.size() > 2:
-			draw_polyline(_pts, Color(0.85, 0.90, 0.96, 0.85), 2.5, true)
-			draw_line(_pts[_pts.size() - 1], _pts[0], Color(0.85, 0.90, 0.96, 0.85), 2.5, true)
-			draw_circle(_car_pt, 4.0, Color(1.0, 0.82, 0.18, 1.0))
+			draw_polyline(_pts, Color(0.86, 0.90, 0.96, 0.85), 2.8, true)
+			draw_line(_pts[_pts.size() - 1], _pts[0], Color(0.86, 0.90, 0.96, 0.85), 2.8, true)
+			draw_circle(_car_pt, 4.5, Color(1.0, 0.82, 0.18, 1.0))
