@@ -80,13 +80,17 @@ var _body_pitch: float = 0.0
 var _ground_normal := Vector3.UP
 var _bump_cooldown: float = 0.0
 
-# Audio
+# Audio (RB26DETT inline-6 twin-turbo layers)
 var _audio_idle: AudioStreamPlayer
+var _audio_mid: AudioStreamPlayer
 var _audio_high: AudioStreamPlayer
+var _audio_bov: AudioStreamPlayer
 var _audio_screech: AudioStreamPlayer
 var _audio_cash: AudioStreamPlayer
 var _audio_pop: AudioStreamPlayer
 var _muted: bool = false
+var _prev_thr: float = 0.0
+var _bov_cooldown: float = 0.0
 
 func _ready() -> void:
 	_body_pivot = Node3D.new()
@@ -410,11 +414,13 @@ func _make_smoke_emitter(ename: String, pos: Vector3, tex: Texture2D, s_min: flo
 	return p
 
 func _setup_audio() -> void:
-	_audio_idle = _make_player("EngineIdle", "res://assets/audio/engine_idle.wav", true, -10.0)
-	_audio_high = _make_player("EngineHigh", "res://assets/audio/engine_high.wav", true, -24.0)
-	_audio_screech = _make_player("TireScreech", "res://assets/audio/tire_screech.wav", true, -50.0)
-	_audio_cash = _make_player("DriftCash", "res://assets/audio/drift_cash.wav", false, -6.0)
-	_audio_pop = _make_player("ShiftPop", "res://assets/audio/shift_pop.wav", false, -9.0)
+	_audio_idle = _make_player("EngineIdle", "res://assets/audio/engine_idle.wav", true, -18.0)
+	_audio_mid = _make_player("EngineMid", "res://assets/audio/engine_mid.wav", true, -48.0)
+	_audio_high = _make_player("EngineHigh", "res://assets/audio/engine_high.wav", true, -52.0)
+	_audio_bov = _make_player("TurboBOV", "res://assets/audio/turbo_bov.wav", false, -13.5)
+	_audio_screech = _make_player("TireScreech", "res://assets/audio/tire_screech.wav", true, -55.0)
+	_audio_cash = _make_player("DriftCash", "res://assets/audio/drift_cash.wav", false, -7.0)
+	_audio_pop = _make_player("ShiftPop", "res://assets/audio/shift_pop.wav", false, -10.5)
 
 func _make_player(pname: String, path: String, loop: bool, db: float) -> AudioStreamPlayer:
 	var ap := AudioStreamPlayer.new()
@@ -434,7 +440,7 @@ func _make_player(pname: String, path: String, loop: bool, db: float) -> AudioSt
 
 func set_muted(m: bool) -> void:
 	_muted = m
-	for a in [_audio_idle, _audio_high, _audio_screech, _audio_cash, _audio_pop]:
+	for a in [_audio_idle, _audio_mid, _audio_high, _audio_bov, _audio_screech, _audio_cash, _audio_pop]:
 		if a: a.stream_paused = m
 
 func reset_to_spawn(spawn_tf: Transform3D) -> void:
@@ -497,15 +503,18 @@ func _physics_process(delta: float) -> void:
 		sm.set_shader_parameter("dirt_amount", dirt_amount)
 
 	if controls_locked:
-		# Subtle idle boxer engine rumble while parked on Start Screen
-		rpm_norm = 0.13 + sin(Time.get_ticks_msec() * 0.012) * 0.012
-		if not _muted and _audio_idle:
-			_audio_idle.pitch_scale = 0.85
-			_audio_idle.volume_db = -18.0
-		if not _muted and _audio_high:
-			_audio_high.volume_db = -40.0
-		if not _muted and _audio_screech:
-			_audio_screech.volume_db = -60.0
+		# Soft, calm RB26DETT inline-6 idle while parked on the title screen
+		rpm_norm = 0.12 + sin(Time.get_ticks_msec() * 0.011) * 0.010
+		if not _muted:
+			if _audio_idle:
+				_audio_idle.pitch_scale = 0.88
+				_audio_idle.volume_db = -21.0
+			if _audio_mid:
+				_audio_mid.volume_db = -48.0
+			if _audio_high:
+				_audio_high.volume_db = -52.0
+			if _audio_screech:
+				_audio_screech.volume_db = -60.0
 		return
 
 	lap_time += delta
@@ -738,23 +747,43 @@ func _physics_process(delta: float) -> void:
 		if gear_idx > _last_gear_int and _last_gear_int > 0:
 			if _audio_pop and not _muted:
 				_audio_pop.play()
+			if _audio_bov and not _muted and rpm_norm > 0.56 and _bov_cooldown <= 0.0:
+				_audio_bov.pitch_scale = randf_range(0.95, 1.08)
+				_audio_bov.play()
+				_bov_cooldown = 0.65
 			if chase_camera:
 				chase_camera.add_bump(0.06)
 		_last_gear_int = gear_idx
 		gear = str(gear_idx)
 		var lo: float = thresholds[gear_idx - 1]
 		var hi: float = thresholds[gear_idx]
-		var target_rpm := clampf(0.24 + (spd_kmh - lo) / maxf(1.0, hi - lo) * 0.68 + (0.08 if drifting else 0.0), 0.18, 0.96)
+		var target_rpm := clampf(0.22 + (spd_kmh - lo) / maxf(1.0, hi - lo) * 0.70 + (0.07 if drifting else 0.0), 0.16, 0.98)
 		rpm_norm = lerpf(rpm_norm, target_rpm, clampf(delta * 8.5, 0.0, 1.0))
 
+	_bov_cooldown = maxf(0.0, _bov_cooldown - delta)
+	if not _muted and _audio_bov and _prev_thr > 0.65 and thr_in < 0.12 and rpm_norm > 0.58 and _bov_cooldown <= 0.0:
+		_audio_bov.pitch_scale = randf_range(0.92, 1.12)
+		_audio_bov.play()
+		_bov_cooldown = 0.85
+	_prev_thr = thr_in
+
 	if not _muted:
+		# Quiet & calm when cruising slowly; builds into a real RB26DETT inline-6 twin-turbo howl under speed/throttle!
+		var load_f := 0.45 + 0.55 * thr_in
+		var mid_mix := clampf((rpm_norm - 0.16) / 0.54, 0.0, 1.0)
+		var high_mix := pow(clampf((rpm_norm - 0.28) / 0.68, 0.0, 1.0), 1.35)
 		if _audio_idle:
-			_audio_idle.pitch_scale = lerpf(0.84, 2.08, rpm_norm)
-			_audio_idle.volume_db = lerpf(-11.0, -18.0, rpm_norm)
+			_audio_idle.pitch_scale = lerpf(0.86, 1.72, rpm_norm)
+			_audio_idle.volume_db = lerpf(-20.0, -32.0, clampf(rpm_norm * 1.15, 0.0, 1.0))
+		if _audio_mid:
+			_audio_mid.pitch_scale = lerpf(0.68, 1.62, rpm_norm)
+			var mid_db := lerpf(-44.0, -10.5, mid_mix * load_f)
+			_audio_mid.volume_db = lerpf(_audio_mid.volume_db, mid_db, clampf(delta * 9.0, 0.0, 1.0))
 		if _audio_high:
-			_audio_high.pitch_scale = lerpf(0.70, 1.75, rpm_norm)
-			_audio_high.volume_db = lerpf(-26.0, -8.0, clampf(rpm_norm * (0.65 + 0.35 * thr_in), 0.0, 1.0))
+			_audio_high.pitch_scale = lerpf(0.68, 1.56, rpm_norm)
+			var high_db := lerpf(-50.0, -7.2, high_mix * load_f)
+			_audio_high.volume_db = lerpf(_audio_high.volume_db, high_db, clampf(delta * 9.0, 0.0, 1.0))
 		if _audio_screech:
-			var scr_vol := lerpf(-48.0, -11.5, skid_intensity) if skid_intensity > 0.15 else -55.0
+			var scr_vol := lerpf(-46.0, -12.5, skid_intensity) if skid_intensity > 0.18 else -58.0
 			_audio_screech.volume_db = lerpf(_audio_screech.volume_db, scr_vol, clampf(delta * 10.0, 0.0, 1.0))
-			_audio_screech.pitch_scale = lerpf(0.92, 1.18, clampf(spd_kmh / 110.0, 0.0, 1.0))
+			_audio_screech.pitch_scale = lerpf(0.92, 1.16, clampf(spd_kmh / 115.0, 0.0, 1.0))

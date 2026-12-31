@@ -175,10 +175,11 @@ func _prepare_materials() -> void:
 	_grass_tex2 = load("res://assets/textures/grass_clump2.png") as Texture2D
 
 func _setup_planar_reflection() -> void:
-	# Crisp 512x288 real-time planar mirror VP reflecting car, trees, houses, poles & Mount Fuji!
+	# Fast 256x144 real-time planar mirror VP reflecting car, trees, houses, poles & Mount Fuji!
+	# Rippled wet asphalt & lake Fresnel hide the lower pixel count while cutting mirror GPU cost 4x.
 	_refl_viewport = SubViewport.new()
 	_refl_viewport.name = "PlanarReflectionVP"
-	_refl_viewport.size = Vector2i(512, 288)
+	_refl_viewport.size = Vector2i(256, 144)
 	_refl_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_refl_viewport.render_target_clear_mode = SubViewport.CLEAR_MODE_ALWAYS
 	_refl_viewport.msaa_3d = Viewport.MSAA_DISABLED
@@ -201,7 +202,7 @@ func _setup_planar_reflection() -> void:
 func set_planar_reflection_enabled(enabled: bool) -> void:
 	_planar_enabled = enabled
 	if _refl_viewport:
-		_refl_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if enabled else SubViewport.UPDATE_DISABLED
+		_refl_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE if enabled else SubViewport.UPDATE_DISABLED
 	if _water_mat:
 		_water_mat.set_shader_parameter("use_planar", 1.0 if enabled else 0.0)
 	if _road_mat:
@@ -212,7 +213,7 @@ func set_puddle_strength(strength: float) -> void:
 		_road_mat.set_shader_parameter("wet_strength", clampf(strength, 0.0, 1.0))
 
 func update_planar_reflection(main_cam: Camera3D) -> void:
-	if not _planar_enabled or main_cam == null or _refl_cam == null:
+	if not _planar_enabled or main_cam == null or _refl_cam == null or _refl_viewport == null:
 		return
 	var pos := main_cam.global_position
 	var fwd := -main_cam.global_transform.basis.z
@@ -225,6 +226,7 @@ func update_planar_reflection(main_cam: Camera3D) -> void:
 	_refl_cam.global_position = mpos
 	_refl_cam.look_at(mpos + mfwd * 20.0, mup)
 	_refl_cam.fov = main_cam.fov
+	_refl_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 func _build_curve() -> void:
 	curve = Curve3D.new()
@@ -734,11 +736,11 @@ func _build_reference_landmarks() -> void:
 	var fm_mm := MultiMesh.new()
 	fm_mm.transform_format = MultiMesh.TRANSFORM_3D
 	fm_mm.mesh = fern_mesh
-	var fm_count := 220
+	var fm_count := 115
 	fm_mm.instance_count = fm_count
 	for i in range(fm_count):
 		var p: Vector3
-		if i < 65:
+		if i < 36:
 			var fz := rng.randf_range(-68.0, 12.0)
 			var cx := -4.0 * clampf((-fz - 30.0) / 80.0, 0.0, 1.0)
 			p = Vector3(rng.randf_range(8.1 + cx, 10.6 + cx), 1.48, fz)
@@ -746,7 +748,7 @@ func _build_reference_landmarks() -> void:
 			var s := get_sample_at_dist(rng.randf_range(DIRT_START_M - 30.0, DIRT_END_M + 30.0))
 			var side := 1.0 if i % 2 == 0 else -1.0
 			p = _terrain_point(s["pos"], s["right"], side * rng.randf_range(6.8, 12.5))
-		var sc := rng.randf_range(0.75, 1.45)
+		var sc := rng.randf_range(0.85, 1.62)
 		fm_mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sc, sc, sc)), p + Vector3.UP * (0.35 * sc)))
 	var fm_mmi := MultiMeshInstance3D.new()
 	fm_mmi.name = "ForestFerns"
@@ -882,7 +884,18 @@ func _build_user_downloaded_assets() -> void:
 	var real_sakura_scene := load("res://assets/models/trees/cherry_blossom_sakura_tree_realistic_model.glb") as PackedScene
 	if real_sakura_scene:
 		var hero_t := _place_grounded_centered(real_sakura_scene, "HeroYoshinoSakura", Vector3(-11.2, 0.0, -25.5), 18.0, 3.65)
-		if hero_t: _fix_foliage_alpha(hero_t, 280.0)
+		if hero_t:
+			_fix_foliage_alpha(hero_t, 280.0)
+			# Skip 281k tris inside PlanarMirrorCam (cull_mask=1) & cull past 115m for smooth mobile FPS!
+			var stack: Array[Node] = [hero_t]
+			while not stack.is_empty():
+				var n: Node = stack.pop_back()
+				if n is GeometryInstance3D:
+					var gi := n as GeometryInstance3D
+					gi.layers = 4
+					gi.visibility_range_end = 115.0
+				for ch in n.get_children():
+					stack.append(ch)
 
 	var sakura_scene := load("res://assets/models/trees/japanese_cherry_tree_low-poly.glb") as PackedScene
 	if sakura_scene:
@@ -1146,13 +1159,13 @@ func _build_multimesh_foliage_and_rocks() -> void:
 	var t_xforms: Array[Transform3D] = []
 	var f_xforms: Array[Transform3D] = []
 
-	for i in range(860):
+	for i in range(440):
 		var d: float; var side: float; var lat: float
-		if i < 240:
+		if i < 125:
 			d = rng.randf_range(0.0, 210.0)
 			side = 1.0 if i % 3 != 0 else -1.0
 			lat = rng.randf_range(36.0, 88.0) if side > 0.0 else rng.randf_range(22.0, 62.0)
-		elif i < 420:
+		elif i < 220:
 			# Extra lush overhanging jungle bushes/trees framing the BROWN forest mountain dirt trail!
 			d = rng.randf_range(DIRT_START_M - 20.0, DIRT_END_M + 20.0)
 			side = 1.0 if i % 2 == 0 else -1.0
@@ -1165,7 +1178,7 @@ func _build_multimesh_foliage_and_rocks() -> void:
 		var wp := _terrain_point(s["pos"], s["right"], lat * side)
 		if d < 145.0 and side < 0.0 and lat < 23.0: continue
 		if d > 350.0 and d < 420.0 and side < 0.0 and lat < 30.0: continue
-		var sc := rng.randf_range(0.95, 2.25)
+		var sc := rng.randf_range(1.15, 2.45)
 		var rot := Basis(Vector3.UP, rng.randf() * TAU)
 		t_xforms.append(Transform3D(rot.scaled(Vector3(sc, sc, sc)), wp + Vector3.UP * (1.8 * sc)))
 		f_xforms.append(Transform3D(rot.scaled(Vector3(sc, sc * rng.randf_range(0.95, 1.25), sc)), wp + Vector3.UP * (0.4 * sc)))
@@ -1186,7 +1199,7 @@ func _build_multimesh_foliage_and_rocks() -> void:
 	fn_mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	extra_trees_container.add_child(fn_mmi)
 
-	# D. Optimized roadside grass tufts (460 tufts in 1 draw call!)
+	# D. Optimized roadside grass tufts (260 tufts in 1 draw call!)
 	var tuft_mesh := _make_crossed_card_mesh(1.15, 0.92)
 	var grass_mat := StandardMaterial3D.new()
 	grass_mat.albedo_texture = _grass_tex1
@@ -1199,8 +1212,8 @@ func _build_multimesh_foliage_and_rocks() -> void:
 	var g_mm := MultiMesh.new()
 	g_mm.transform_format = MultiMesh.TRANSFORM_3D; g_mm.mesh = tuft_mesh
 	var g_xforms: Array[Transform3D] = []
-	for i in range(460):
-		var d := rng.randf_range(0.0, 175.0) if i < 180 else rng.randf_range(0.0, total_length)
+	for i in range(260):
+		var d := rng.randf_range(0.0, 175.0) if i < 105 else rng.randf_range(0.0, total_length)
 		var s := get_sample_at_dist(d)
 		var side := -1.0 if i % 2 == 0 else 1.0
 		var lat := rng.randf_range(6.9, 12.8) if side < 0.0 else rng.randf_range(6.9, 8.6)

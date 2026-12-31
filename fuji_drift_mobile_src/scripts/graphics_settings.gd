@@ -7,8 +7,8 @@ enum Quality { LOW = 0, MEDIUM = 1, HIGH = 2 }
 
 const SAVE_PATH := "user://fuji_drift_settings.cfg"
 
-# Default HIGH: crisp 1.0 render scale, 2-split parallel shadows, planar reflection, ACES grading!
-var quality: int = Quality.HIGH
+# Default MEDIUM: smooth 45-60 FPS on mid-range Android WITH real planar road/lake reflections & crisp shadows!
+var quality: int = Quality.MEDIUM
 var camera_distance: float = 4.25
 var car_paint_index: int = 1 # 1 = Bayside Blue
 var muted: bool = false
@@ -23,7 +23,7 @@ const PAINT_OPTIONS := [
 func load_settings() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(SAVE_PATH) == OK:
-		quality = clampi(int(cfg.get_value("video", "quality", Quality.HIGH)), 0, 2)
+		quality = clampi(int(cfg.get_value("video", "quality", Quality.MEDIUM)), 0, 2)
 		camera_distance = clampf(float(cfg.get_value("camera", "distance", 4.25)), 3.55, 6.8)
 		car_paint_index = clampi(int(cfg.get_value("car", "paint", 1)), 0, PAINT_OPTIONS.size() - 1)
 		muted = bool(cfg.get_value("audio", "muted", false))
@@ -67,13 +67,13 @@ func apply_to_scene(sun: DirectionalLight3D, world_env: WorldEnvironment, grass_
 			Quality.MEDIUM:
 				sun.shadow_enabled = true
 				sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-				sun.directional_shadow_max_distance = 92.0
+				sun.directional_shadow_max_distance = 72.0
 				sun.shadow_blur = 0.0
 			Quality.HIGH:
 				sun.shadow_enabled = true
 				sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-				sun.directional_shadow_max_distance = 128.0
-				sun.shadow_blur = 1.0
+				sun.directional_shadow_max_distance = 115.0
+				sun.shadow_blur = 0.8
 
 	if world_env and world_env.environment:
 		var env := world_env.environment
@@ -90,7 +90,7 @@ func apply_to_scene(sun: DirectionalLight3D, world_env: WorldEnvironment, grass_
 				env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 			Quality.MEDIUM:
 				env.fog_enabled = true
-				env.fog_density = 0.00058
+				env.fog_density = 0.00054
 				env.tonemap_mode = Environment.TONE_MAPPER_ACES
 			Quality.HIGH:
 				env.fog_enabled = true
@@ -101,21 +101,21 @@ func apply_to_scene(sun: DirectionalLight3D, world_env: WorldEnvironment, grass_
 		grass_node.visible = (quality != Quality.LOW)
 	if petals:
 		petals.emitting = (quality != Quality.LOW)
-		petals.amount = 34 if quality == Quality.MEDIUM else 64
+		petals.amount = 24 if quality == Quality.MEDIUM else 52
 	if extra_trees:
 		extra_trees.visible = true
 
-	# Planar SubViewport mirror reflects real car, trees, houses & Fuji in road puddles + lake!
+	# Enable fast 256x144 planar reflection on BOTH MEDIUM (alternating frame) and HIGH!
 	if track_builder and track_builder.has_method("set_planar_reflection_enabled"):
-		track_builder.call("set_planar_reflection_enabled", quality == Quality.HIGH)
+		track_builder.call("set_planar_reflection_enabled", quality != Quality.LOW)
 	if track_builder and track_builder.has_method("set_puddle_strength"):
-		track_builder.call("set_puddle_strength", 0.28 if quality == Quality.LOW else (0.58 if quality == Quality.MEDIUM else 0.82))
+		track_builder.call("set_puddle_strength", 0.34 if quality == Quality.LOW else (0.68 if quality == Quality.MEDIUM else 0.78))
 
 	if viewport:
 		match quality:
 			Quality.LOW:
-				viewport.scaling_3d_scale = 0.72
+				viewport.scaling_3d_scale = 0.70
 			Quality.MEDIUM:
-				viewport.scaling_3d_scale = 0.85
+				viewport.scaling_3d_scale = 0.88
 			Quality.HIGH:
 				viewport.scaling_3d_scale = 1.0

@@ -15,6 +15,7 @@ var _rain_particles: CPUParticles3D
 var _time_mode: int = 0 # 0 = Morning, 1 = Sunset, 2 = Night
 var _rain_enabled: bool = false
 var _headlights: Array[SpotLight3D] = []
+var _refl_tick: int = 0
 
 func _ready() -> void:
 	settings = GraphicsSettings.new()
@@ -60,8 +61,10 @@ func _ready() -> void:
 	_apply_time_and_weather()
 
 func _process(_delta: float) -> void:
-	if track_builder and chase_cam and settings and settings.quality == GraphicsSettings.Quality.HIGH:
-		track_builder.update_planar_reflection(chase_cam)
+	if track_builder and chase_cam and settings and settings.quality != GraphicsSettings.Quality.LOW:
+		_refl_tick = (_refl_tick + 1) & 1
+		if settings.quality == GraphicsSettings.Quality.HIGH or _refl_tick == 0:
+			track_builder.update_planar_reflection(chase_cam)
 	if _rain_particles and chase_cam and _rain_particles.emitting:
 		_rain_particles.global_position = chase_cam.global_position + Vector3(0.0, 9.0, 0.0) - chase_cam.global_transform.basis.z * 8.0
 
@@ -88,7 +91,7 @@ func _setup_sky_and_lighting() -> void:
 
 	var sky := Sky.new()
 	sky.sky_material = _sky_mat
-	sky.process_mode = Sky.PROCESS_MODE_REALTIME
+	sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 	_env.sky = sky
 
 	_env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
@@ -125,7 +128,7 @@ func _setup_car_headlights() -> void:
 func _setup_rain_particles() -> void:
 	_rain_particles = CPUParticles3D.new()
 	_rain_particles.name = "RainFX"
-	_rain_particles.amount = 420
+	_rain_particles.amount = 180
 	_rain_particles.lifetime = 0.65
 	_rain_particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 	_rain_particles.emission_box_extents = Vector3(18.0, 2.0, 18.0)
@@ -136,10 +139,10 @@ func _setup_rain_particles() -> void:
 	_rain_particles.gravity = Vector3.ZERO
 	_rain_particles.emitting = false
 	var qm := BoxMesh.new()
-	qm.size = Vector3(0.018, 0.85, 0.018)
+	qm.size = Vector3(0.024, 0.95, 0.024)
 	var rmat := StandardMaterial3D.new()
 	rmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	rmat.albedo_color = Color(0.78, 0.86, 0.98, 0.42)
+	rmat.albedo_color = Color(0.78, 0.86, 0.98, 0.44)
 	rmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	qm.material = rmat
 	_rain_particles.mesh = qm
@@ -242,7 +245,7 @@ func _apply_time_and_weather() -> void:
 		track_builder.fuji_mat.set_shader_parameter("haze_color", fog_col)
 		track_builder.fuji_mat.set_shader_parameter("ambient_scale", fuji_amb)
 	if track_builder and track_builder.has_method("set_puddle_strength"):
-		var base_wet := 0.28 if settings.quality == GraphicsSettings.Quality.LOW else (0.58 if settings.quality == GraphicsSettings.Quality.MEDIUM else 0.72)
+		var base_wet := 0.34 if settings.quality == GraphicsSettings.Quality.LOW else (0.68 if settings.quality == GraphicsSettings.Quality.MEDIUM else 0.78)
 		track_builder.call("set_puddle_strength", 0.94 if _rain_enabled else base_wet)
 	if _rain_particles:
 		_rain_particles.emitting = _rain_enabled

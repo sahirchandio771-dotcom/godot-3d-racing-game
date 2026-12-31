@@ -264,13 +264,13 @@ func _build_hud() -> void:
 
 	_compass_label = Label.new()
 	_compass_label.text = "N"
-	_compass_label.custom_minimum_size = Vector2(34, 36)
+	_compass_label.custom_minimum_size = Vector2(36, 36)
 	_compass_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_compass_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	if _font_bold: _compass_label.add_theme_font_override("font", _font_bold)
 	_compass_label.add_theme_font_size_override("font_size", 13)
-	_compass_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.25))
-	_compass_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
+	_compass_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.28))
+	_compass_label.add_theme_stylebox_override("normal", _make_pill_style(Color(0.05, 0.08, 0.14, 0.62), Color(1.0, 1.0, 1.0, 0.28), 1, 10))
 	top_r.add_child(_compass_label)
 
 	_mute_btn = _make_icon_btn("SFX", 44)
