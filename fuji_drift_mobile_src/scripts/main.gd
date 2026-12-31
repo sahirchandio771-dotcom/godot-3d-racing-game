@@ -48,9 +48,8 @@ func _ready() -> void:
 	_apply_graphics()
 
 func _process(_delta: float) -> void:
-	# Update planar reflection only on alternate frames (HIGH preset) for silky smooth FPS!
-	_refl_frame_toggle = not _refl_frame_toggle
-	if _refl_frame_toggle and track_builder and chase_cam and settings and settings.quality == GraphicsSettings.Quality.HIGH:
+	# Update real-time planar mirror EVERY frame on HIGH so puddles & lake track R34 smoothly!
+	if track_builder and chase_cam and settings and settings.quality == GraphicsSettings.Quality.HIGH:
 		track_builder.update_planar_reflection(chase_cam)
 
 func _setup_sky_and_lighting() -> void:
@@ -65,23 +64,23 @@ func _setup_sky_and_lighting() -> void:
 	env.sky = sky
 	env.sky_rotation = Vector3(0.0, deg_to_rad(106.0), 0.0)
 
-	# Cool indigo ambient shadows vs warm golden diagonal sunlight (dramatic cinema contrast!)
+	# Cool indigo ambient shadows vs warm golden diagonal sunlight (natural film contrast!)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_color = Color(0.28, 0.42, 0.68)
-	env.ambient_light_sky_contribution = 0.42
-	env.ambient_light_energy = 0.22
+	env.ambient_light_color = Color(0.28, 0.40, 0.64)
+	env.ambient_light_sky_contribution = 0.44
+	env.ambient_light_energy = 0.25
 
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.56, 0.70, 0.88)
-	env.fog_density = 0.00058
+	env.fog_light_color = Color(0.58, 0.70, 0.86)
+	env.fog_density = 0.00052
 	env.fog_sky_affect = 0.02
 
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = 0.96
 	env.adjustment_enabled = true
 	env.adjustment_brightness = 0.98
-	env.adjustment_contrast = 1.18
-	env.adjustment_saturation = 1.20
+	env.adjustment_contrast = 1.14
+	env.adjustment_saturation = 1.08
 	env.glow_enabled = false
 	world_env.environment = env
 

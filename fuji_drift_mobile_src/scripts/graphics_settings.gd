@@ -81,8 +81,8 @@ func apply_to_scene(sun: DirectionalLight3D, world_env: WorldEnvironment, grass_
 		env.tonemap_exposure = 0.96
 		env.adjustment_enabled = true
 		env.adjustment_brightness = 0.98
-		env.adjustment_contrast = 1.18
-		env.adjustment_saturation = 1.20
+		env.adjustment_contrast = 1.14
+		env.adjustment_saturation = 1.08
 		match quality:
 			Quality.LOW:
 				env.fog_enabled = true
@@ -105,11 +105,11 @@ func apply_to_scene(sun: DirectionalLight3D, world_env: WorldEnvironment, grass_
 	if extra_trees:
 		extra_trees.visible = true
 
-	# Planar SubViewport mirror renders scene twice -> enable ONLY on HIGH for smooth 30-60 FPS default!
+	# Planar SubViewport mirror reflects real car, trees, houses & Fuji in road puddles + lake!
 	if track_builder and track_builder.has_method("set_planar_reflection_enabled"):
 		track_builder.call("set_planar_reflection_enabled", quality == Quality.HIGH)
 	if track_builder and track_builder.has_method("set_puddle_strength"):
-		track_builder.call("set_puddle_strength", 0.16 if quality == Quality.LOW else (0.28 if quality == Quality.MEDIUM else 0.42))
+		track_builder.call("set_puddle_strength", 0.28 if quality == Quality.LOW else (0.58 if quality == Quality.MEDIUM else 0.82))
 
 	if viewport:
 		match quality:

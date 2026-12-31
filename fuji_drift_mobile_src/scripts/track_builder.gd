@@ -106,10 +106,10 @@ func _prepare_materials() -> void:
 	_rail_mat.metallic = 0.72
 	_rail_mat.roughness = 0.36
 
-	# Rich deep mossy green Japanese countryside hillside
+	# Rich natural mossy earthy forest floor (uses new dark soil/moss PBR texture!)
 	_ground_mat = StandardMaterial3D.new()
 	_ground_mat.albedo_texture = load("res://assets/textures/ground_albedo.jpg") as Texture2D
-	_ground_mat.albedo_color = Color(0.22, 0.31, 0.15)
+	_ground_mat.albedo_color = Color(0.58, 0.64, 0.52)
 	_ground_mat.roughness_texture = load("res://assets/textures/ground_roughness.png") as Texture2D
 	_ground_mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
 	_ground_mat.roughness = 0.98
@@ -117,7 +117,7 @@ func _prepare_materials() -> void:
 	_ground_mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 	_ground_mat.normal_enabled = true
 	_ground_mat.normal_texture = load("res://assets/textures/ground_normal.png") as Texture2D
-	_ground_mat.normal_scale = 0.85
+	_ground_mat.normal_scale = 0.95
 	_ground_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 
 	_water_mat = ShaderMaterial.new()
@@ -159,23 +159,24 @@ func _prepare_materials() -> void:
 	_pine_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 	_pine_mat.alpha_scissor_threshold = 0.40
 	_pine_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_pine_mat.roughness = 0.88
+	_pine_mat.roughness = 0.90
+	_pine_mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 
 	_azalea_mat = StandardMaterial3D.new()
 	_azalea_mat.albedo_texture = load("res://assets/textures/azalea_bush.png") as Texture2D
 	_azalea_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 	_azalea_mat.alpha_scissor_threshold = 0.40
 	_azalea_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_azalea_mat.roughness = 0.84
+	_azalea_mat.roughness = 0.86
 
 	_grass_tex1 = load("res://assets/textures/grass_tuft.png") as Texture2D
 	_grass_tex2 = load("res://assets/textures/grass_clump2.png") as Texture2D
 
 func _setup_planar_reflection() -> void:
-	# Lean 256x144 SubViewport used ONLY on HIGH preset so default/MEDIUM runs super smoothly on Android!
+	# Crisp 512x288 real-time planar mirror VP reflecting car, trees, houses, poles & Mount Fuji!
 	_refl_viewport = SubViewport.new()
 	_refl_viewport.name = "PlanarReflectionVP"
-	_refl_viewport.size = Vector2i(256, 144)
+	_refl_viewport.size = Vector2i(512, 288)
 	_refl_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_refl_viewport.render_target_clear_mode = SubViewport.CLEAR_MODE_ALWAYS
 	_refl_viewport.msaa_3d = Viewport.MSAA_DISABLED
@@ -184,13 +185,16 @@ func _setup_planar_reflection() -> void:
 	_refl_cam = Camera3D.new()
 	_refl_cam.name = "PlanarMirrorCam"
 	_refl_cam.cull_mask = 1
-	_refl_cam.near = 0.5
-	_refl_cam.far = 1800.0
+	_refl_cam.near = 0.35
+	_refl_cam.far = 2200.0
 	_refl_viewport.add_child(_refl_cam)
 	add_child(_refl_viewport)
 
-	_water_mat.set_shader_parameter("planar_reflect_tex", _refl_viewport.get_texture())
+	var rt := _refl_viewport.get_texture()
+	_water_mat.set_shader_parameter("planar_reflect_tex", rt)
 	_water_mat.set_shader_parameter("use_planar", 0.0)
+	_road_mat.set_shader_parameter("planar_reflect_tex", rt)
+	_road_mat.set_shader_parameter("use_planar", 0.0)
 
 func set_planar_reflection_enabled(enabled: bool) -> void:
 	_planar_enabled = enabled
@@ -198,6 +202,8 @@ func set_planar_reflection_enabled(enabled: bool) -> void:
 		_refl_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if enabled else SubViewport.UPDATE_DISABLED
 	if _water_mat:
 		_water_mat.set_shader_parameter("use_planar", 1.0 if enabled else 0.0)
+	if _road_mat:
+		_road_mat.set_shader_parameter("use_planar", 1.0 if enabled else 0.0)
 
 func set_puddle_strength(strength: float) -> void:
 	if _road_mat:
@@ -209,7 +215,9 @@ func update_planar_reflection(main_cam: Camera3D) -> void:
 	var pos := main_cam.global_position
 	var fwd := -main_cam.global_transform.basis.z
 	var up := main_cam.global_transform.basis.y
-	var mpos := Vector3(pos.x, 2.0 * RIVER_WATER_Y - pos.y, pos.z)
+	# Mirror cleanly across the wet road puddle surface (y = 0.02) for razor-accurate R34 & scenery reflection!
+	var plane_y := 0.02
+	var mpos := Vector3(pos.x, 2.0 * plane_y - pos.y, pos.z)
 	var mfwd := Vector3(fwd.x, -fwd.y, fwd.z).normalized()
 	var mup := Vector3(-up.x, up.y, -up.z).normalized()
 	_refl_cam.global_position = mpos
@@ -353,6 +361,7 @@ func _build_road_and_curbs() -> void:
 	road_mi.name = "AsphaltRoad"
 	road_mi.mesh = st_asp.commit()
 	road_mi.material_override = _road_mat
+	road_mi.layers = 2
 	road_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(road_mi)
 
@@ -361,6 +370,7 @@ func _build_road_and_curbs() -> void:
 	dirt_mi.name = "MountainDirtTrail"
 	dirt_mi.mesh = st_dirt.commit()
 	dirt_mi.material_override = _dirt_road_mat
+	dirt_mi.layers = 2
 	dirt_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(dirt_mi)
 
@@ -452,6 +462,7 @@ func _build_terrain_skirt() -> void:
 	mi.name = "CountrysideTerrain"
 	mi.mesh = st.commit()
 	mi.material_override = _ground_mat
+	mi.layers = 2
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 
@@ -464,6 +475,7 @@ func _build_terrain_skirt() -> void:
 	var fmat := _ground_mat.duplicate() as StandardMaterial3D
 	fmat.uv1_scale = Vector3(54, 54, 1)
 	floor_mi.material_override = fmat
+	floor_mi.layers = 2
 	floor_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(floor_mi)
 
@@ -920,7 +932,7 @@ func _build_user_downloaded_assets() -> void:
 	var gazebo_scene := load("res://assets/models/props/wooden_gazebo_structure.glb") as PackedScene
 	if gazebo_scene:
 		var gz := _place_grounded_centered(gazebo_scene, "FujiOverlookGazebo", Vector3(13.8, 1.48, -64.0), -25.0, 5.6)
-		if gz: _fix_matte_tint(gz, Color(0.20, 0.13, 0.08), 260.0, true)
+		if gz: _fix_matte_tint(gz, Color(0.14, 0.09, 0.06), 260.0, true)
 
 	# 8. LAKE WOODEN BOAT PIERS, FISHING BOATS & CONCRETE BRIDGE (Photo 2 & 4!)
 	var pier_scene := load("res://assets/models/lake/simple_wooden_pier_or_dock.glb") as PackedScene
