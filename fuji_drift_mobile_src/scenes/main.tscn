@@ -1,0 +1,31 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/track_builder.gd" id="2_track"]
+[ext_resource type="Script" path="res://scripts/skid_marks.gd" id="3_skid"]
+[ext_resource type="PackedScene" path="res://scenes/car.tscn" id="4_car"]
+[ext_resource type="Script" path="res://scripts/chase_camera.gd" id="5_cam"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="6_hud"]
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+
+[node name="SunLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.882948, 0.262371, -0.389288, 0, 0.829038, 0.559193, 0.469472, -0.493738, 0.731997, 0, 18, 0)
+shadow_enabled = true
+
+[node name="TrackBuilder" type="Node3D" parent="."]
+script = ExtResource("2_track")
+
+[node name="SkidMarks" type="Node3D" parent="."]
+script = ExtResource("3_skid")
+
+[node name="Car" parent="." instance=ExtResource("4_car")]
+
+[node name="ChaseCamera" type="Camera3D" parent="."]
+script = ExtResource("5_cam")
+target_path = NodePath("../Car")
+
+[node name="HUD" parent="." instance=ExtResource("6_hud")]
