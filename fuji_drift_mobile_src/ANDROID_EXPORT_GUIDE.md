@@ -47,42 +47,59 @@
 ---
 
 ## 3. Uploaded Assets Used in the Game
-**Every single uploaded model and texture from your GitHub repository is actively used:**
+**All usable uploaded models and textures from your GitHub repository are actively used:**
 
-| Uploaded Asset | How It Is Used in Fuji Drift Mobile |
+| Uploaded Asset | How It Is Used in Fuji Drift Mobile (v5) |
 |---|---|
-| `porsche_911_gt3.glb` | Player drivable car (rotated to `-Z` forward, glossy clearcoat paint, animated spinning/steerable wheels, glowing brake lights, paint color switcher) |
-| `dae_final_assignment_milestone_house.glb` | Traditional Japanese houses on the **left side** of the starting road & village curves |
-| `japanese_house.zip` (`scene.gltf` + textures) | Traditional Japanese houses (textures resized 2K→1K for Android RAM) on the left village terrace, far river bank, and loop |
+| `1999_nissan_skyline_gt-r_r34.glb` | Player drivable car in **Bayside Blue** (`TV2`) with glossy clearcoat paint, centered `330 FUJI さ 34-77` rear plate, glowing ruby-red twin round tail lights, animated spinning/steerable wheels, and paint switcher (`Nismo Red`, `Bayside Blue`, `Pearl White`, `Gunmetal`) |
+| `old_japan_house.glb` | Hero traditional Japanese houses along the left village straight |
+| `dae_final_assignment_milestone_house.glb` | Traditional Japanese village houses along the left side & curves |
+| `episode_74_-_old_japanese_house.glb` | Traditional house placed off the hero straight along the lake/loop bank |
+| `traditional_japanese_house.glb` | Additional traditional Japanese house (auto-centered & grounded) |
+| `old_japanese_store__lowpoly.glb` | Japanese roadside general store (`山麓商店` sign & striped awning) |
+| `japanese_house/scene.gltf` | Detailed traditional Japanese house along the village terrace & loop |
 | `cubicle_japanese_gas_station.glb` | Japanese roadside gas station turnout along the back avenue |
-| `japanese_tori_gate.glb` | Grand Torii gate framing the scenic mountain crest pass (auto-grounded for origin offset) |
-| `japanese_cherry_tree_low-poly.glb` | Sakura cherry blossom trees lining the starting straight, river bank, and drift corners |
+| `japanese_tori_gate.glb` | Grand red Torii gate framing the shrine & forest pass |
+| `cherry_blossom_sakura_tree_realistic_model.glb` | Hero pale-pink Yoshino sakura tree (texture-optimized for mobile RAM) |
+| `japanese_cherry_tree_low-poly.glb` | Sakura cherry blossom trees lining the village, lake shore, and corners |
+| `slender_cypress_tree.glb` | Tall Japanese cypress/cedar trees (matte deep-green tint, textures downscaled for mobile) |
+| `wooden_utility_pole__overhead_wires.glb` | Japanese wooden utility poles with overhead wires along the village road |
+| `wooden_gazebo_structure.glb` | Dark-cedar lakeside overlook gazebo (textures downscaled for mobile) |
+| `simple_wooden_pier_or_dock.glb` | Wooden pier extending into the lake near the `← 舟着場` signpost |
+| `wooden_fishing_boat.glb` | Traditional wooden fishing boat moored by the pier (textures downscaled for mobile) |
+| `concrete_bridge.glb` | Concrete bridge structure along the river/loop crossing (auto-centered & grounded) |
+| `a_traffic_mirror.glb` | Curved road safety mirror rotated toward the driver on the mountain bend |
+| `low_poly_firewood__game_ready.glb` | Stacked firewood prop beside village houses |
+| `realistic_fern_plant_bush.glb` | Forest fern bush models + cropped `fern_frond.png` driving 220-instance `ForestFerns` MultiMesh |
 | `lily_of_the_valley_street_lights.glb` | Street lamps along the village straight and mountain loop |
-| `simple_grass_chunks.glb` | Foreground roadside grass clumps (with extracted alpha textures applied) + extracted `grass_tuft.png` powering 320 low-draw-call `MultiMeshInstance3D` grass tufts |
+| `simple_grass_chunks.glb` | Foreground grass clumps + `grass_tuft.png` powering low-draw-call `MultiMeshInstance3D` grass tufts |
 | `large_stylized_japanese_terrain_mesh.glb` | Outer valley backdrop terrain framing the distant horizon |
-| `mount_fuji_volcano_wide_area_model_-_japan.glb` | Iconic Mount Fuji rising on the horizon beyond the winding road |
-| `asphalt_wet_flat_-_pbr_seamless.glb` | Extracted PBR albedo, roughness, and normal maps blended with weathered yellow dashed center line + faded white edge lines on the full road loop |
-| `seamless_muddy_forest_ground_pbr_texture.glb` | Extracted PBR albedo, roughness, and normal maps blended into lush green Japanese countryside terrain & mountain slopes |
+| `mount_fuji_volcano_wide_area_model_-_japan.glb` | Calibrated Mount Fuji volcano rising on the horizon (`mount_fuji.gdshader`) |
+| `asphalt_wet_flat_-_pbr_seamless.glb` & `seamless_muddy_forest_ground_pbr_texture.glb` | Extracted PBR roughness/normal maps blended into the weathered cracked village road (`road_village_albedo.jpg`) and lush terrain/forest trail |
+
+*Note on non-imported / heavy source files:*
+- **`Japanese_Shrine__Temple.usdz`**: Godot 4.3 cannot import `.usdz` files natively (and no USD converter was available), so a compact dark-wood **procedural Shinto shrine hall** was built beside the red Torii gate.
+- **`mossy_rock__high-quality_3d_model.glb`** (475k tris) & **`sunflower.glb`** (75k tris): Converted to lightweight Android-friendly assets — extracted `mossy_rock_albedo.jpg` for the mossy retaining wall/boulders and built a crisp 120-instance `sunflower_card.png` MultiMesh field to prevent lag on mobile.
+- **`cracked_asphalt_with_gravel_low_poly_-_free.glb`**: Replaced with a seamless cracked village road texture (`road_village_albedo.jpg`) with white edge lines and faded yellow dashed center markings.
+- **`gt-r_r34_bayside_blue_-_pbr__photorealistic_txt.glb`**: Contained only a 3-mesh taillight fragment rather than a full car, so the full `1999_nissan_skyline_gt-r_r34.glb` is used as the player vehicle.
+- *(Previous car `porsche_911_gt3.glb` remains in `assets/models/car/` as an unused backup.)*
 
 ---
 
-## 4. Missing Assets (Lightweight Procedural Replacements Created)
-Because these items were not in the uploaded repository, clean Android-friendly procedural replacements were generated directly in Godot / assets:
-
-1. **Metal 3-bar horizontal guardrails & concrete curbs** — Batched low-poly `ArrayMesh` along both sides of the entire drift loop.
-2. **River / water channel & stones** — Animated turquoise `water_river.gdshader` shader with sky reflections, scrolling ripples, whitewater foam, and `MultiMeshInstance3D` wet river boulders.
-3. **Utility poles & sagging overhead wires** — Concrete utility poles with wooden cross-arms and catenary overhead wires along the starting road.
-4. **Green forest mountain trees** — Lightweight `MultiMeshInstance3D` layered trunks & green canopies (2 draw calls total for ~180 trees!).
-5. **Red azalea flower bushes** — `MultiMeshInstance3D` bright red flower clusters along the riverbank beside the guardrail.
-6. **Blue morning sky & white clouds** — Procedural equirectangular sky panorama (`assets/textures/cloud_sky.jpg`) with warm morning sun glow.
-7. **Tyre smoke, wet spray, falling sakura petals & skid marks** — Soft alpha particle textures + single-draw-call pooled wet skid trail ribbon (`SkidMarks`).
-8. **Chureito Pagoda, stone retaining wall, glowing lanterns, chevrons & `FUJI DRIFT` banners** — Lightweight procedural landmarks framing the opening Mount Fuji curve with mossy masonry PBR textures, vermilion lacquer trim, amber lantern glow, and crisp curve signs.
-9. **Engine, tyre screech & UI audio** — Synthesized seamless looping `.wav` engine (idle + high RPM), drift tyre screech, click, and drift-score bank chime.
+## 4. Procedural Village Props & Effects
+1. **Mossy stone retaining wall, vintage red postbox (`〒`), wooden `← 舟着場` pier sign, vegetable stall (`朝採り野菜` + `やさい` banner + crates), and `山麓商店` store awning/sign** — Built with crisp Japanese signage textures and low draw calls.
+2. **Shinto shrine hall** beside the red Torii gate (lightweight replacement for `.usdz`).
+3. **Metal 3-bar horizontal guardrails & curbs** — Skipped along the opening village stretch (`< 96 m`) for an open lakeside village look, placed along the winding mountain bends.
+4. **River / lake water shader** — Animated turquoise `water_river.gdshader` with sky reflections, scrolling ripples, foam, and wet river boulders.
+5. **Green forest trees, sunflowers (`SunflowerFields`), forest ferns (`ForestFerns`), and red azalea bushes** — Lightweight `MultiMeshInstance3D` clusters for smooth Android FPS.
+6. **Blue morning sky, clouds, tyre smoke, falling sakura petals & skid marks** — Procedural sky panorama, soft alpha particles, and single-draw-call pooled skid ribbon.
+7. **Engine, tyre screech & UI audio** — Synthesized seamless looping `.wav` audio.
 
 ---
 
 ## 5. Android Performance Tips (Low / Medium / High)
 - **LOW**: Disables real-time shadows, grass tufts, tyre smoke & falling petals; sets 3D render scale to `0.72` (fastest for budget phones).
-- **MEDIUM** *(default)*: Orthogonal soft shadows, 3D scale `0.85`, grass MultiMesh + sakura petals + atmospheric mountain fog (targets **30+ FPS** on mid-range Android).
+- **MEDIUM** *(default)*: Orthogonal soft shadows, 3D scale `0.85`, grass/fern/sunflower MultiMesh + sakura petals + atmospheric mountain fog (targets **30+ FPS** on mid-range Android).
 - **HIGH**: 2-split parallel shadows, full `1.0` render scale, ACES tonemapping, denser falling petals.
-- **Tip**: Use the **Camera Distance** slider inside **Pause → Settings** (default `5.15 m` keeps the car at ~23–25% screen width like the reference screenshot).
+- **Tip**: Use the **Camera Distance** slider inside **Pause → Settings** (default `4.25 m` keeps the R34 GT-R close to the camera).
+

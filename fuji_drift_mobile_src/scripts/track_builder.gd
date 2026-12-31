@@ -72,40 +72,43 @@ func _prepare_materials() -> void:
 
 	_road_mat = ShaderMaterial.new()
 	_road_mat.shader = load("res://shaders/road_wet_puddle.gdshader") as Shader
-	_road_mat.set_shader_parameter("albedo_tex", load("res://assets/textures/road_albedo.jpg") as Texture2D)
+	_road_mat.set_shader_parameter("albedo_tex", load("res://assets/textures/road_village_albedo.jpg") as Texture2D)
 	_road_mat.set_shader_parameter("roughness_tex", load("res://assets/textures/road_roughness.png") as Texture2D)
 	_road_mat.set_shader_parameter("normal_tex", load("res://assets/textures/road_normal.png") as Texture2D)
 	_road_mat.set_shader_parameter("puddle_tex", load("res://assets/textures/road_puddles.png") as Texture2D)
 	_road_mat.set_shader_parameter("sky_reflect_tex", sky_tex)
-	_road_mat.set_shader_parameter("wet_strength", 0.90)
+	_road_mat.set_shader_parameter("wet_strength", 0.42)
 
-	# Warm brown muddy forest mountain off-road trail PBR (extracted from seamless_muddy_forest_ground_pbr_texture.glb!)
+	# Rich dark damp muddy forest mountain off-road trail PBR (Photo 3 vibe!)
 	_dirt_road_mat = StandardMaterial3D.new()
 	_dirt_road_mat.albedo_texture = load("res://assets/textures/dirt_road_albedo.jpg") as Texture2D
+	_dirt_road_mat.albedo_color = Color(0.28, 0.22, 0.16)
 	_dirt_road_mat.roughness_texture = load("res://assets/textures/dirt_road_roughness.png") as Texture2D
 	_dirt_road_mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
-	_dirt_road_mat.roughness = 0.94
+	_dirt_road_mat.roughness = 0.92
+	_dirt_road_mat.metallic = 0.0
+	_dirt_road_mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 	_dirt_road_mat.normal_enabled = true
 	_dirt_road_mat.normal_texture = load("res://assets/textures/dirt_road_normal.png") as Texture2D
-	_dirt_road_mat.normal_scale = 0.95
+	_dirt_road_mat.normal_scale = 1.05
 	_dirt_road_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 
 	_curb_mat = StandardMaterial3D.new()
 	_curb_mat.albedo_texture = load("res://assets/textures/curb_concrete.jpg") as Texture2D
-	_curb_mat.albedo_color = Color(0.62, 0.62, 0.60)
+	_curb_mat.albedo_color = Color(0.58, 0.58, 0.55)
 	_curb_mat.roughness = 0.92
 
-	# Textured brushed galvanized metal guardrail
+	# Weathered brushed galvanized metal guardrail
 	_rail_mat = StandardMaterial3D.new()
 	_rail_mat.albedo_texture = load("res://assets/textures/guardrail_metal.jpg") as Texture2D
-	_rail_mat.albedo_color = Color(0.76, 0.78, 0.80)
-	_rail_mat.metallic = 0.80
-	_rail_mat.roughness = 0.28
+	_rail_mat.albedo_color = Color(0.68, 0.70, 0.68)
+	_rail_mat.metallic = 0.72
+	_rail_mat.roughness = 0.36
 
-	# Deep earthy dark forest green ground (fixes bleached bright white slope on Android!)
+	# Lush natural mossy green Japanese countryside hillside (zero bleached white glare!)
 	_ground_mat = StandardMaterial3D.new()
 	_ground_mat.albedo_texture = load("res://assets/textures/ground_albedo.jpg") as Texture2D
-	_ground_mat.albedo_color = Color(0.28, 0.36, 0.22)
+	_ground_mat.albedo_color = Color(0.30, 0.40, 0.22)
 	_ground_mat.roughness_texture = load("res://assets/textures/ground_roughness.png") as Texture2D
 	_ground_mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
 	_ground_mat.roughness = 0.98
@@ -113,7 +116,7 @@ func _prepare_materials() -> void:
 	_ground_mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 	_ground_mat.normal_enabled = true
 	_ground_mat.normal_texture = load("res://assets/textures/ground_normal.png") as Texture2D
-	_ground_mat.normal_scale = 0.70
+	_ground_mat.normal_scale = 0.75
 	_ground_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 
 	_water_mat = ShaderMaterial.new()
@@ -123,23 +126,24 @@ func _prepare_materials() -> void:
 	_water_mat.set_shader_parameter("use_planar", 0.0)
 
 	_pole_mat = StandardMaterial3D.new()
-	_pole_mat.albedo_color = Color(0.39, 0.38, 0.36)
+	_pole_mat.albedo_color = Color(0.30, 0.24, 0.19)
 	_pole_mat.roughness = 0.92
 	_wire_mat = StandardMaterial3D.new()
-	_wire_mat.albedo_color = Color(0.06, 0.06, 0.07)
+	_wire_mat.albedo_color = Color(0.05, 0.05, 0.06)
 	_wire_mat.roughness = 0.65
 
 	_rock_mat = StandardMaterial3D.new()
-	_rock_mat.albedo_color = Color(0.16, 0.17, 0.19)
-	_rock_mat.roughness = 0.34
-	_rock_mat.metallic = 0.06
+	_rock_mat.albedo_texture = load("res://assets/textures/mossy_rock_albedo.jpg") as Texture2D
+	_rock_mat.albedo_color = Color(0.78, 0.84, 0.76)
+	_rock_mat.roughness = 0.84
+	_rock_mat.metallic = 0.02
 
 	_wall_mat = StandardMaterial3D.new()
 	_wall_mat.albedo_texture = load("res://assets/textures/stone_wall.jpg") as Texture2D
 	_wall_mat.normal_enabled = true
 	_wall_mat.normal_texture = load("res://assets/textures/stone_wall_normal.png") as Texture2D
-	_wall_mat.normal_scale = 1.15
-	_wall_mat.roughness = 0.86
+	_wall_mat.normal_scale = 1.25
+	_wall_mat.roughness = 0.88
 
 	_wood_mat = StandardMaterial3D.new()
 	_wood_mat.albedo_color = Color(0.30, 0.19, 0.11)
@@ -381,6 +385,8 @@ func _build_guardrails() -> void:
 		var p1: Vector3 = s1["pos"]; var r1: Vector3 = s1["right"]
 		var dist_m: float = s0["dist"]
 		var dirt := is_dist_dirt(dist_m)
+		if side_skip_guardrails(dist_m):
+			continue
 		for side: float in [-1.0, 1.0]:
 			var base0: Vector3 = p0 + r0 * (RAIL_X * side)
 			var base1: Vector3 = p1 + r1 * (RAIL_X * side)
@@ -599,364 +605,251 @@ func _build_village_garden_walls() -> void:
 	wmi.material_override = _wall_mat
 	add_child(wmi)
 
+func side_skip_guardrails(dist_m: float) -> bool:
+	# Keep opening village road (Photo 1!) free of modern highway guardrails so postbox, wooden houses & stalls shine!
+	return dist_m < 96.0
+
 func _build_reference_landmarks() -> void:
 	var root := Node3D.new()
 	root.name = "ReferenceLandmarks"
 	add_child(root)
 
-	# 1. Right-side elevated mossy stone retaining wall + flat coping cap (z = +8 to -70)
+	# 1. Right-side low mossy dry-stone retaining wall hugging the village curve (Photo 1 right side!)
 	var st_wall := SurfaceTool.new()
 	st_wall.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var st_cap := SurfaceTool.new()
-	st_cap.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var seg_z0 := 8.0
-	var seg_z1 := -70.0
-	var wall_segs := 16
+	var wall_segs := 14
 	for i in range(wall_segs):
-		var z0 := lerpf(seg_z0, seg_z1, float(i) / float(wall_segs))
-		var z1 := lerpf(seg_z0, seg_z1, float(i + 1) / float(wall_segs))
+		var z0 := lerpf(24.0, -70.0, float(i) / float(wall_segs))
+		var z1 := lerpf(24.0, -70.0, float(i + 1) / float(wall_segs))
 		var cx0 := -4.0 * clampf((-z0 - 30.0) / 80.0, 0.0, 1.0)
 		var cx1 := -4.0 * clampf((-z1 - 30.0) / 80.0, 0.0, 1.0)
-		var p0 := Vector3(7.35 + cx0, -0.35, z0)
-		var p1 := Vector3(7.35 + cx1, -0.35, z1)
-		_add_wall_box(st_wall, p0, p1, 2.45, 0.72)
-		_add_wall_box(st_cap, p0 + Vector3.UP * 2.42, p1 + Vector3.UP * 2.42, 0.20, 0.96)
+		_add_wall_box(st_wall, Vector3(7.55 + cx0, -0.35, z0), Vector3(7.55 + cx1, -0.35, z1), 1.65, 0.78)
 	st_wall.generate_normals(); st_wall.generate_tangents()
 	var rwall := MeshInstance3D.new()
-	rwall.name = "PagodaRetainingWall"
+	rwall.name = "MossyStoneRetainingWall"
 	rwall.mesh = st_wall.commit()
 	rwall.material_override = _wall_mat
 	root.add_child(rwall)
 
-	st_cap.generate_normals()
-	var cap_mat := StandardMaterial3D.new()
-	cap_mat.albedo_color = Color(0.28, 0.30, 0.26)
-	cap_mat.roughness = 0.88
-	var rcap := MeshInstance3D.new()
-	rcap.name = "PagodaRetainingWallCap"
-	rcap.mesh = st_cap.commit()
-	rcap.material_override = cap_mat
-	root.add_child(rcap)
+	# 2. Vintage Red Japanese Postbox (〒) on stone base (Photo 1 left!)
+	root.add_child(_make_japanese_postbox(Vector3(-8.2, 0.0, -14.2)))
 
-	# 2. Iconic Vermilion-Red 3-tier Chureito Pagoda prominently crowning the right terrace!
-	var pagoda := _build_chureito_pagoda()
-	pagoda.position = Vector3(13.6, 2.02, -45.0)
-	pagoda.rotation_degrees = Vector3(0.0, -24.0, 0.0)
-	root.add_child(pagoda)
+	# 3. Wooden directional signpost (← 舟着場 / Boat Pier) (Photo 1 left!)
+	root.add_child(_make_wood_signpost(Vector3(-8.1, 0.0, -18.5), "res://assets/textures/sign_pier.png", Vector2(1.45, 0.50), 16.0))
 
-	# 3. Warm glowing Japanese wooden/paper post lanterns lining the top of the right stone wall!
-	var wood_dark := StandardMaterial3D.new()
-	wood_dark.albedo_color = Color(0.18, 0.11, 0.07)
-	wood_dark.roughness = 0.88
-	var lan_roof := StandardMaterial3D.new()
-	lan_roof.albedo_color = Color(0.12, 0.13, 0.16)
-	lan_roof.roughness = 0.72
-	var lan_glow := StandardMaterial3D.new()
-	lan_glow.albedo_color = Color(1.0, 0.56, 0.14)
-	lan_glow.emission_enabled = true
-	lan_glow.emission = Color(1.0, 0.42, 0.08)
-	lan_glow.emission_energy_multiplier = 2.0
-	lan_glow.roughness = 0.28
-	var halo_tex := load("res://assets/textures/smoke_puff.png") as Texture2D
-	var halo_mat := StandardMaterial3D.new()
-	halo_mat.albedo_texture = halo_tex
-	halo_mat.albedo_color = Color(1.0, 0.52, 0.12, 0.52)
-	halo_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	halo_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	halo_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	halo_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	halo_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	# 4. Roadside Unmanned Vegetable Stall (朝採り野菜 + blue やさい cloth banner!) (Photo 5 row 3!)
+	var veg := _make_vegetable_stall()
+	veg.position = Vector3(-9.8, 0.0, -34.5)
+	veg.rotation_degrees = Vector3(0.0, 90.0, 0.0)
+	root.add_child(veg)
 
-	for lz in [-9.5, -18.5, -28.0, -37.5, -47.0, -56.5, -65.5]:
-		var cx := -4.0 * clampf((-lz - 30.0) / 80.0, 0.0, 1.0)
-		var lan := _make_japanese_lantern(wood_dark, lan_roof, lan_glow, halo_mat)
-		lan.position = Vector3(7.42 + cx, 2.24, lz)
-		root.add_child(lan)
+	# 5. General Store sign (山麓商店) + striped red/white/blue awning beside Old Japanese Store (Photo 5 row 4!)
+	var awning_grp := Node3D.new()
+	awning_grp.position = Vector3(-13.8, 0.0, -56.0)
+	awning_grp.rotation_degrees = Vector3(0.0, 90.0, 0.0)
+	var aw_mat := StandardMaterial3D.new()
+	aw_mat.albedo_texture = load("res://assets/textures/shop_awning.png") as Texture2D
+	aw_mat.roughness = 0.85
+	aw_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var aw_m := MeshInstance3D.new()
+	var aq := QuadMesh.new(); aq.size = Vector2(5.6, 1.55)
+	aw_m.mesh = aq; aw_m.position = Vector3(0.0, 2.75, 2.15); aw_m.rotation_degrees = Vector3(-52.0, 0.0, 0.0)
+	aw_m.material_override = aw_mat
+	awning_grp.add_child(aw_m)
+	var ss_mat := StandardMaterial3D.new()
+	ss_mat.albedo_texture = load("res://assets/textures/shop_sign.png") as Texture2D
+	ss_mat.roughness = 0.82
+	var ss_m := MeshInstance3D.new()
+	var sq := QuadMesh.new(); sq.size = Vector2(2.6, 0.88)
+	ss_m.mesh = sq; ss_m.position = Vector3(0.0, 3.85, 2.08); ss_m.material_override = ss_mat
+	awning_grp.add_child(ss_m)
+	root.add_child(awning_grp)
 
-	# 4. Crisp Red/White Chevron curve warning signs (>>>) lining the LEFT guardrail!
-	var chev_mat := StandardMaterial3D.new()
-	chev_mat.albedo_texture = load("res://assets/textures/chevron_sign.png") as Texture2D
-	chev_mat.emission_enabled = true
-	chev_mat.emission_texture = chev_mat.albedo_texture
-	chev_mat.emission_energy_multiplier = 0.42
-	chev_mat.roughness = 0.36
-	chev_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var sign_back_mat := StandardMaterial3D.new()
-	sign_back_mat.albedo_color = Color(0.24, 0.26, 0.28)
-	sign_back_mat.metallic = 0.68
-	sign_back_mat.roughness = 0.44
-	var chev_quad := QuadMesh.new()
-	chev_quad.size = Vector2(0.86, 0.66)
-	var post_mesh := CylinderMesh.new()
-	post_mesh.top_radius = 0.036; post_mesh.bottom_radius = 0.042; post_mesh.height = 1.38; post_mesh.radial_segments = 6
+	# 6. Traditional dark-wood Shinto Shrine hall right beside Torii gate on mountain pass (Photo 2 & 4!)
+	var s_gate := get_sample_at_dist(605.0)
+	var shrine := _make_compact_shrine()
+	shrine.position = s_gate["pos"] + s_gate["right"] * 12.0 + Vector3.UP * 0.4
+	shrine.rotation.y = atan2(-s_gate["right"].x, -s_gate["right"].z)
+	root.add_child(shrine)
 
-	for d in range(28, 178, 10):
-		var s := get_sample_at_dist(float(d))
-		var base_p: Vector3 = s["pos"] - s["right"] * (RAIL_X + 0.14)
-		var grp := Node3D.new()
-		grp.position = base_p
-		# Face driver approaching from behind along track tangent!
-		var fwd_yaw := atan2(-s["fwd"].x, -s["fwd"].z)
-		grp.rotation_degrees = Vector3(0.0, rad_to_deg(fwd_yaw) - 12.0, 0.0)
-		var pm := MeshInstance3D.new()
-		pm.mesh = post_mesh
-		pm.position = Vector3(0.0, 0.69, 0.0)
-		pm.material_override = sign_back_mat
-		pm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		grp.add_child(pm)
-		var board := MeshInstance3D.new()
-		board.mesh = chev_quad
-		board.position = Vector3(0.0, 1.04, 0.045)
-		board.material_override = chev_mat
-		board.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		grp.add_child(board)
-		root.add_child(grp)
+	# 7. Vibrant yellow Sunflower fields (MultiMesh, 1 draw call!) on sunny hillside terraces (Photo 2!)
+	var sf_mat := StandardMaterial3D.new()
+	sf_mat.albedo_texture = load("res://assets/textures/sunflower_card.png") as Texture2D
+	sf_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	sf_mat.alpha_scissor_threshold = 0.38
+	sf_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	sf_mat.roughness = 0.86
+	var sf_mesh := _make_crossed_card_mesh(2.6, 1.95)
+	var sf_mm := MultiMesh.new()
+	sf_mm.transform_format = MultiMesh.TRANSFORM_3D
+	sf_mm.mesh = sf_mesh
+	var rng := RandomNumberGenerator.new(); rng.seed = 404
+	var sf_count := 120
+	sf_mm.instance_count = sf_count
+	for i in range(sf_count):
+		var sx: float; var sz: float; var sy: float
+		if i < 65:
+			# Sunny yellow hillside pocket overlooking the opening right stone wall & lake!
+			sz = rng.randf_range(-62.0, -8.0)
+			sx = rng.randf_range(10.5, 22.0)
+			sy = 1.95
+		else:
+			# Second yellow sunflower patch past the bend!
+			sz = rng.randf_range(-168.0, -96.0)
+			sx = rng.randf_range(38.0, 56.0)
+			sy = 1.4
+		var sc := rng.randf_range(0.75, 1.35)
+		sf_mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sc, sc, sc)), Vector3(sx, sy + 0.55 * sc, sz)))
+	var sf_mmi := MultiMeshInstance3D.new()
+	sf_mmi.name = "SunflowerFields"
+	sf_mmi.multimesh = sf_mm
+	sf_mmi.material_override = sf_mat
+	sf_mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(sf_mmi)
 
-	# 5. Two Tall Matte-Black Vertical FUJI DRIFT Banners framing Mount Fuji on LEFT side!
-	var banner_tex := load("res://assets/textures/fuji_banner.png") as Texture2D
-	var banner_mat := StandardMaterial3D.new()
-	banner_mat.albedo_texture = banner_tex
-	banner_mat.albedo_color = Color(0.55, 0.55, 0.58)
-	banner_mat.emission_enabled = true
-	banner_mat.emission_texture = banner_tex
-	banner_mat.emission_energy_multiplier = 0.62
-	banner_mat.roughness = 0.95
-	banner_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var pole_black := StandardMaterial3D.new()
-	pole_black.albedo_color = Color(0.08, 0.08, 0.10)
-	pole_black.metallic = 0.65
-	pole_black.roughness = 0.42
-	var ban_mesh := QuadMesh.new()
-	ban_mesh.size = Vector2(2.05, 4.95)
-	var bpole_mesh := CylinderMesh.new()
-	bpole_mesh.top_radius = 0.055; bpole_mesh.bottom_radius = 0.070; bpole_mesh.height = 6.9; bpole_mesh.radial_segments = 8
-	var bar_mesh := CylinderMesh.new()
-	bar_mesh.top_radius = 0.036; bar_mesh.bottom_radius = 0.036; bar_mesh.height = 2.25; bar_mesh.radial_segments = 6
+	# 8. Lush forest ferns (extracted from realistic_fern_plant_bush.glb!) along wet forest trail & stone wall (Photo 3!)
+	var fern_mat := StandardMaterial3D.new()
+	fern_mat.albedo_texture = load("res://assets/textures/fern_frond.png") as Texture2D
+	fern_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	fern_mat.alpha_scissor_threshold = 0.38
+	fern_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	fern_mat.roughness = 0.85
+	var fern_mesh := _make_crossed_card_mesh(1.5, 1.15)
+	var fm_mm := MultiMesh.new()
+	fm_mm.transform_format = MultiMesh.TRANSFORM_3D
+	fm_mm.mesh = fern_mesh
+	var fm_count := 220
+	fm_mm.instance_count = fm_count
+	for i in range(fm_count):
+		var p: Vector3
+		if i < 65:
+			var fz := rng.randf_range(-68.0, 12.0)
+			var cx := -4.0 * clampf((-fz - 30.0) / 80.0, 0.0, 1.0)
+			p = Vector3(rng.randf_range(8.1 + cx, 10.6 + cx), 1.48, fz)
+		else:
+			var s := get_sample_at_dist(rng.randf_range(DIRT_START_M - 30.0, DIRT_END_M + 30.0))
+			var side := 1.0 if i % 2 == 0 else -1.0
+			p = _terrain_point(s["pos"], s["right"], side * rng.randf_range(6.8, 12.5))
+		var sc := rng.randf_range(0.75, 1.45)
+		fm_mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sc, sc, sc)), p + Vector3.UP * (0.35 * sc)))
+	var fm_mmi := MultiMeshInstance3D.new()
+	fm_mmi.name = "ForestFerns"
+	fm_mmi.multimesh = fm_mm
+	fm_mmi.material_override = fern_mat
+	fm_mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(fm_mmi)
 
-	for bcfg in [
-		{"pos": Vector3(-7.45, 0.0, -16.5), "yaw": -10.0},
-		{"pos": Vector3(-7.95, 0.0, -40.5), "yaw": -8.0},
-	]:
-		var bg := Node3D.new()
-		bg.position = bcfg["pos"]
-		bg.rotation_degrees = Vector3(0.0, float(bcfg["yaw"]), 0.0)
-		var bpole := MeshInstance3D.new()
-		bpole.mesh = bpole_mesh
-		bpole.position = Vector3(-1.12, 3.45, 0.0)
-		bpole.material_override = pole_black
-		bg.add_child(bpole)
-		var top_bar := MeshInstance3D.new()
-		top_bar.mesh = bar_mesh
-		top_bar.position = Vector3(0.0, 6.45, 0.0)
-		top_bar.rotation_degrees = Vector3(0.0, 0.0, 90.0)
-		top_bar.material_override = pole_black
-		bg.add_child(top_bar)
-		var bot_bar := MeshInstance3D.new()
-		bot_bar.mesh = bar_mesh
-		bot_bar.position = Vector3(0.0, 1.48, 0.0)
-		bot_bar.rotation_degrees = Vector3(0.0, 0.0, 90.0)
-		bot_bar.material_override = pole_black
-		bg.add_child(bot_bar)
-		var cloth := MeshInstance3D.new()
-		cloth.mesh = ban_mesh
-		cloth.position = Vector3(0.0, 3.96, 0.02)
-		cloth.material_override = banner_mat
-		bg.add_child(cloth)
-		root.add_child(bg)
+func _make_japanese_postbox(pos: Vector3) -> Node3D:
+	var g := Node3D.new(); g.name = "JapanesePostbox"; g.position = pos
+	var stone := StandardMaterial3D.new(); stone.albedo_color = Color(0.45, 0.45, 0.43); stone.roughness = 0.92
+	var red := StandardMaterial3D.new(); red.albedo_color = Color(0.74, 0.09, 0.08); red.roughness = 0.36; red.metallic = 0.25
+	var face := StandardMaterial3D.new(); face.albedo_texture = load("res://assets/textures/postbox_mark.png") as Texture2D; face.roughness = 0.34
+	var base := MeshInstance3D.new(); var bb := BoxMesh.new(); bb.size = Vector3(0.56, 0.22, 0.56)
+	base.mesh = bb; base.position = Vector3(0, 0.11, 0); base.material_override = stone; g.add_child(base)
+	var ped := MeshInstance3D.new(); var pb := BoxMesh.new(); pb.size = Vector3(0.28, 0.58, 0.28)
+	ped.mesh = pb; ped.position = Vector3(0, 0.51, 0); ped.material_override = red; g.add_child(ped)
+	var body := MeshInstance3D.new(); var mb := BoxMesh.new(); mb.size = Vector3(0.62, 0.80, 0.50)
+	body.mesh = mb; body.position = Vector3(0, 1.18, 0); body.material_override = red; g.add_child(body)
+	var cap := MeshInstance3D.new(); var cb := BoxMesh.new(); cb.size = Vector3(0.68, 0.10, 0.56)
+	cap.mesh = cb; cap.position = Vector3(0, 1.62, 0); cap.material_override = red; g.add_child(cap)
+	var front := MeshInstance3D.new(); var fq := QuadMesh.new(); fq.size = Vector2(0.52, 0.52)
+	front.mesh = fq; front.position = Vector3(0, 1.18, 0.26); front.material_override = face; g.add_child(front)
+	return g
 
-func _build_chureito_pagoda() -> Node3D:
-	var p := Node3D.new()
-	p.name = "ChureitoPagoda"
+func _make_wood_signpost(pos: Vector3, tex_path: String, sz: Vector2, yaw_deg: float) -> Node3D:
+	var g := Node3D.new(); g.position = pos; g.rotation_degrees = Vector3(0, yaw_deg, 0)
+	var post_m := MeshInstance3D.new(); var pm := BoxMesh.new(); pm.size = Vector3(0.14, 1.85, 0.14)
+	post_m.mesh = pm; post_m.position = Vector3(0, 0.92, 0); post_m.material_override = _wood_mat; g.add_child(post_m)
+	var board_m := MeshInstance3D.new(); var bm := BoxMesh.new(); bm.size = Vector3(sz.x, sz.y, 0.08)
+	var smat := StandardMaterial3D.new(); smat.albedo_texture = load(tex_path) as Texture2D; smat.roughness = 0.82
+	board_m.mesh = bm; board_m.position = Vector3(0, 1.62, 0.05); board_m.material_override = smat; g.add_child(board_m)
+	return g
 
-	var red_mat := StandardMaterial3D.new()
-	red_mat.albedo_color = Color(0.84, 0.10, 0.07)
-	red_mat.emission_enabled = true
-	red_mat.emission = Color(0.75, 0.06, 0.04)
-	red_mat.emission_energy_multiplier = 0.20
-	red_mat.roughness = 0.38
-	var white_wall := StandardMaterial3D.new()
-	white_wall.albedo_color = Color(0.90, 0.88, 0.84)
-	white_wall.roughness = 0.88
-	var roof_mat := StandardMaterial3D.new()
-	roof_mat.albedo_texture = load("res://assets/textures/pagoda_roof.jpg") as Texture2D
-	roof_mat.albedo_color = Color(0.32, 0.36, 0.42)
-	roof_mat.roughness = 0.62
-	var base_stone := _wall_mat
-	var gold_mat := StandardMaterial3D.new()
-	gold_mat.albedo_color = Color(0.94, 0.76, 0.24)
-	gold_mat.metallic = 0.88
-	gold_mat.roughness = 0.24
-	var shoji_mat := StandardMaterial3D.new()
-	shoji_mat.albedo_color = Color(1.0, 0.84, 0.56)
-	shoji_mat.emission_enabled = true
-	shoji_mat.emission = Color(1.0, 0.64, 0.24)
-	shoji_mat.emission_energy_multiplier = 2.0
-	shoji_mat.roughness = 0.35
+func _make_vegetable_stall() -> Node3D:
+	var g := Node3D.new(); g.name = "VegetableStall"
+	var roof_mat := StandardMaterial3D.new(); roof_mat.albedo_texture = load("res://assets/textures/pagoda_roof.jpg") as Texture2D; roof_mat.roughness = 0.78
+	for px in [-1.3, 1.3]:
+		for pz in [-0.6, 0.6]:
+			var post := MeshInstance3D.new(); var pb := BoxMesh.new(); pb.size = Vector3(0.12, 2.25, 0.12)
+			post.mesh = pb; post.position = Vector3(px, 1.12, pz); post.material_override = _wood_mat; g.add_child(post)
+	var table := MeshInstance3D.new(); var tb := BoxMesh.new(); tb.size = Vector3(2.85, 0.85, 1.25)
+	table.mesh = tb; table.position = Vector3(0, 0.42, 0); table.material_override = _wood_mat; g.add_child(table)
+	var roof := MeshInstance3D.new(); var rb := BoxMesh.new(); rb.size = Vector3(3.35, 0.14, 1.95)
+	roof.mesh = rb; roof.position = Vector3(0, 2.30, 0.08); roof.rotation_degrees = Vector3(14, 0, 0); roof.material_override = roof_mat; g.add_child(roof)
+	# Produce crates (yellow, orange, green, red!)
+	var c_cols: Array[Color] = [Color(0.90, 0.70, 0.14), Color(0.20, 0.56, 0.22), Color(0.86, 0.34, 0.14), Color(0.18, 0.38, 0.72)]
+	for ci in range(4):
+		var crate := MeshInstance3D.new(); var cb := BoxMesh.new(); cb.size = Vector3(0.58, 0.34, 0.52)
+		var cm := StandardMaterial3D.new(); cm.albedo_color = c_cols[ci]; cm.roughness = 0.86
+		crate.mesh = cb; crate.position = Vector3(-0.96 + float(ci) * 0.64, 1.02, 0.12); crate.material_override = cm; g.add_child(crate)
+	# Signboard (朝採り野菜) + Blue vertical banner (やさい!)
+	var vs_mat := StandardMaterial3D.new(); vs_mat.albedo_texture = load("res://assets/textures/veg_sign.png") as Texture2D; vs_mat.roughness = 0.82
+	var vs := MeshInstance3D.new(); var vsq := QuadMesh.new(); vsq.size = Vector2(1.85, 0.55)
+	vs.mesh = vsq; vs.position = Vector3(0, 1.92, 0.68); vs.material_override = vs_mat; g.add_child(vs)
+	var vb_mat := StandardMaterial3D.new(); vb_mat.albedo_texture = load("res://assets/textures/veg_banner.png") as Texture2D; vb_mat.cull_mode = BaseMaterial3D.CULL_DISABLED; vb_mat.roughness = 0.90
+	var bpole := MeshInstance3D.new(); var bpm := CylinderMesh.new(); bpm.top_radius = 0.03; bpm.bottom_radius = 0.03; bpm.height = 2.65
+	bpole.mesh = bpm; bpole.position = Vector3(-1.82, 1.32, 0.65); bpole.material_override = _wood_mat; g.add_child(bpole)
+	var banner := MeshInstance3D.new(); var bq := QuadMesh.new(); bq.size = Vector2(0.72, 1.55)
+	banner.mesh = bq; banner.position = Vector3(-1.46, 1.75, 0.65); banner.material_override = vb_mat; g.add_child(banner)
+	return g
 
-	# Stone foundation plinth extending down below ground level so zero floating!
-	var plinth := MeshInstance3D.new()
-	var pl_b := BoxMesh.new(); pl_b.size = Vector3(8.6, 2.2, 8.6)
-	plinth.mesh = pl_b; plinth.position = Vector3(0.0, 0.0, 0.0); plinth.material_override = base_stone
-	p.add_child(plinth)
-
-	# Three classic tapering pagoda stories!
-	var tiers := [
-		{"y": 1.1, "w": 6.6, "h": 3.8, "rw": 10.6},
-		{"y": 5.3, "w": 5.2, "h": 3.3, "rw": 9.0},
-		{"y": 9.0, "w": 4.0, "h": 3.0, "rw": 7.6},
-	]
-	for t_cfg in tiers:
-		var ty: float = t_cfg["y"]
-		var tw: float = t_cfg["w"]
-		var th: float = t_cfg["h"]
-		var rw: float = t_cfg["rw"]
-
-		# Core white plaster wall + vermilion corner pillars
-		var core := MeshInstance3D.new()
-		var cb := BoxMesh.new(); cb.size = Vector3(tw, th, tw)
-		core.mesh = cb; core.position = Vector3(0.0, ty + th * 0.5, 0.0); core.material_override = white_wall
-		p.add_child(core)
-
-		var pmesh := BoxMesh.new(); pmesh.size = Vector3(0.36, th + 0.1, 0.36)
-		for sx in [-1.0, 1.0]:
-			for sz in [-1.0, 1.0]:
-				var col := MeshInstance3D.new()
-				col.mesh = pmesh
-				col.position = Vector3(sx * (tw * 0.5 + 0.02), ty + th * 0.5, sz * (tw * 0.5 + 0.02))
-				col.material_override = red_mat
-				p.add_child(col)
-
-		# Vermilion wrap-around balcony rail & floor deck
-		var deck := MeshInstance3D.new()
-		var db := BoxMesh.new(); db.size = Vector3(tw + 1.5, 0.24, tw + 1.5)
-		deck.mesh = db; deck.position = Vector3(0.0, ty + 0.08, 0.0); deck.material_override = red_mat
-		p.add_child(deck)
-		var rail_h := 0.85
-		var rb := BoxMesh.new(); rb.size = Vector3(tw + 1.4, 0.14, 0.14)
-		var rb_s := BoxMesh.new(); rb_s.size = Vector3(0.14, 0.14, tw + 1.4)
-		for side in [-1.0, 1.0]:
-			var rf := MeshInstance3D.new(); rf.mesh = rb
-			rf.position = Vector3(0.0, ty + rail_h, side * (tw * 0.5 + 0.65)); rf.material_override = red_mat; p.add_child(rf)
-			var rs := MeshInstance3D.new(); rs.mesh = rb_s
-			rs.position = Vector3(side * (tw * 0.5 + 0.65), ty + rail_h, 0.0); rs.material_override = red_mat; p.add_child(rs)
-
-		# Glowing warm amber shoji windows framed by crisp vermilion pillars & trim on all 4 faces!
-		var win_m := BoxMesh.new(); win_m.size = Vector3(tw * 0.42, th * 0.48, 0.16)
-		var frame_m := BoxMesh.new(); frame_m.size = Vector3(tw * 0.50, th * 0.56, 0.10)
-		var mid_p := BoxMesh.new(); mid_p.size = Vector3(0.24, th + 0.06, 0.24)
-		for ang in [0.0, 90.0, 180.0, 270.0]:
-			var rad := deg_to_rad(ang)
-			var wf := MeshInstance3D.new(); wf.mesh = frame_m
-			wf.position = Vector3(sin(rad) * (tw * 0.5 + 0.02), ty + th * 0.46, cos(rad) * (tw * 0.5 + 0.02))
-			wf.rotation_degrees = Vector3(0.0, ang, 0.0)
-			wf.material_override = red_mat
-			p.add_child(wf)
-			var wm := MeshInstance3D.new(); wm.mesh = win_m
-			wm.position = Vector3(sin(rad) * (tw * 0.5 + 0.05), ty + th * 0.46, cos(rad) * (tw * 0.5 + 0.05))
-			wm.rotation_degrees = Vector3(0.0, ang, 0.0)
-			wm.material_override = shoji_mat
-			p.add_child(wm)
-			for off_s: float in [-1.0, 1.0]:
-				var mp := MeshInstance3D.new(); mp.mesh = mid_p
-				var side_v: Vector3 = Vector3(cos(rad), 0.0, -sin(rad)) * (off_s * tw * 0.28)
-				mp.position = Vector3(sin(rad) * (tw * 0.5 + 0.02), ty + th * 0.5, cos(rad) * (tw * 0.5 + 0.02)) + side_v
-				mp.material_override = red_mat
-				p.add_child(mp)
-
-		# Curved sweeping dark charcoal tiled hip roof (4-sided pyramid + vermilion soffit trim)
-		var trim := MeshInstance3D.new()
-		var tb := BoxMesh.new(); tb.size = Vector3(rw * 0.78, 0.28, rw * 0.78)
-		trim.mesh = tb; trim.position = Vector3(0.0, ty + th + 0.04, 0.0); trim.material_override = red_mat
-		p.add_child(trim)
-
-		var roof := MeshInstance3D.new()
-		var rcone := CylinderMesh.new()
-		rcone.top_radius = tw * 0.42; rcone.bottom_radius = rw * 0.72
-		rcone.height = 1.65; rcone.radial_segments = 4
-		roof.mesh = rcone
-		roof.position = Vector3(0.0, ty + th + 0.85, 0.0)
-		roof.rotation_degrees = Vector3(0.0, 45.0, 0.0)
-		roof.material_override = roof_mat
-		p.add_child(roof)
-
-	# Top pyramidal peak roof & golden sorin spire finial!
-	var cap_roof := MeshInstance3D.new()
-	var cr := CylinderMesh.new()
-	cr.top_radius = 0.25; cr.bottom_radius = 5.4; cr.height = 2.6; cr.radial_segments = 4
-	cap_roof.mesh = cr; cap_roof.position = Vector3(0.0, 14.05, 0.0); cap_roof.rotation_degrees = Vector3(0.0, 45.0, 0.0)
-	cap_roof.material_override = roof_mat
-	p.add_child(cap_roof)
-
-	var spire := MeshInstance3D.new()
-	var sp := CylinderMesh.new()
-	sp.top_radius = 0.04; sp.bottom_radius = 0.16; sp.height = 4.6; sp.radial_segments = 8
-	spire.mesh = sp; spire.position = Vector3(0.0, 17.0, 0.0); spire.material_override = gold_mat
-	p.add_child(spire)
-
-	for ry in [15.5, 16.0, 16.5, 17.0, 17.5]:
-		var ring := MeshInstance3D.new()
-		var rm := TorusMesh.new(); rm.inner_radius = 0.16; rm.outer_radius = 0.30
-		ring.mesh = rm; ring.position = Vector3(0.0, ry, 0.0); ring.material_override = gold_mat
-		p.add_child(ring)
-
-	return p
-
-func _make_japanese_lantern(wood_mat: Material, roof_mat: Material, glow_mat: Material, halo_mat: Material) -> Node3D:
-	var g := Node3D.new()
-	var post := MeshInstance3D.new()
-	var pb := BoxMesh.new(); pb.size = Vector3(0.18, 1.55, 0.18)
-	post.mesh = pb; post.position = Vector3(0.0, 0.77, 0.0); post.material_override = wood_mat
-	g.add_child(post)
-
-	var core := MeshInstance3D.new()
-	var cb := BoxMesh.new(); cb.size = Vector3(0.36, 0.56, 0.36)
-	core.mesh = cb; core.position = Vector3(0.0, 1.78, 0.0); core.material_override = glow_mat
-	g.add_child(core)
-
-	var rcap := MeshInstance3D.new()
-	var rc := CylinderMesh.new(); rc.top_radius = 0.04; rc.bottom_radius = 0.52; rc.height = 0.32; rc.radial_segments = 4
-	rcap.mesh = rc; rcap.position = Vector3(0.0, 2.20, 0.0); rcap.rotation_degrees = Vector3(0.0, 45.0, 0.0)
-	rcap.material_override = roof_mat
-	g.add_child(rcap)
-
-	var halo := MeshInstance3D.new()
-	var hq := QuadMesh.new(); hq.size = Vector2(2.6, 2.6)
-	halo.mesh = hq; halo.position = Vector3(0.0, 1.78, 0.0); halo.material_override = halo_mat
-	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	g.add_child(halo)
+func _make_compact_shrine() -> Node3D:
+	var g := Node3D.new(); g.name = "ShintoShrineHall"
+	var roof_mat := StandardMaterial3D.new(); roof_mat.albedo_texture = load("res://assets/textures/pagoda_roof.jpg") as Texture2D; roof_mat.roughness = 0.68
+	var plinth := MeshInstance3D.new(); var plb := BoxMesh.new(); plb.size = Vector3(8.5, 1.2, 6.2)
+	plinth.mesh = plb; plinth.position = Vector3(0, 0.6, 0); plinth.material_override = _wall_mat; g.add_child(plinth)
+	var hall := MeshInstance3D.new(); var hb := BoxMesh.new(); hb.size = Vector3(6.8, 3.6, 4.6)
+	hall.mesh = hb; hall.position = Vector3(0, 3.0, 0); hall.material_override = _wood_mat; g.add_child(hall)
+	var roof := MeshInstance3D.new(); var rc := CylinderMesh.new(); rc.top_radius = 0.4; rc.bottom_radius = 5.4; rc.height = 2.6; rc.radial_segments = 4
+	roof.mesh = rc; roof.position = Vector3(0, 6.0, 0); roof.rotation_degrees = Vector3(0, 45, 0); roof.scale = Vector3(1.25, 1.0, 0.92); roof.material_override = roof_mat; g.add_child(roof)
 	return g
 
 func _build_user_downloaded_assets() -> void:
-	# 1. ALL Traditional Japanese houses strictly on LEFT side (ZERO houses on RIGHT starting bank!)
-	# Subtle warm sakura-pink tint on house walls/eaves for cohesive Fuji spring vibe!
+	# 1. OLD WEATHERED WOODEN JAPANESE VILLAGE HOUSES (Photo 1 & 2!) — STRICTLY LEFT side of starting road!
+	var old_jp_scene := load("res://assets/models/houses/old_japan_house.glb") as PackedScene
+	if old_jp_scene:
+		for cfg in [
+			{"n": "OldJapanHouse_LeftHero", "p": Vector3(-16.5, 0.0, -18.0), "r": 90.0, "s": 0.017},
+			{"n": "OldJapanHouse_Village", "p": Vector3(-19.5, 0.0, -112.0), "r": 82.0, "s": 0.016},
+		]:
+			var h := _place_grounded_centered(old_jp_scene, cfg["n"], cfg["p"], cfg["r"], cfg["s"])
+			if h: _optimize_static_prop(h, 280.0)
+
 	var house_a_scene := load("res://assets/models/houses/dae_final_assignment_milestone_house.glb") as PackedScene
 	if house_a_scene:
+		var ha := _place_grounded_centered(house_a_scene, "JapaneseHouse_Left2", Vector3(-20.2, 0.0, -42.0), 90.0, 1.0)
+		if ha: _optimize_static_prop(ha, 280.0)
+		_place_along_track(house_a_scene, "JapaneseHouse_Village1", 285.0, -18.0, 90.0, 1.0)
+
+	var ep74_scene := load("res://assets/models/houses/episode_74_-_old_japanese_house.glb") as PackedScene
+	if ep74_scene:
 		for cfg in [
-			{"n": "JapaneseHouse_Left1", "p": Vector3(-21.2, 0.0, -34.0), "r": 92.0, "s": 1.02},
-			{"n": "JapaneseHouse_Left2", "p": Vector3(-21.8, 0.0, -88.0), "r": 84.0, "s": 1.04},
+			{"n": "OldVillageHouse_Lake1", "p": Vector3(22.0, 0.0, -108.0), "r": -85.0, "s": 5.8},
+			{"n": "OldVillageHouse_Loop", "p": Vector3(-18.5, 0.0, -138.0), "r": 82.0, "s": 6.0},
 		]:
-			var h := _place_grounded(house_a_scene, cfg["n"], cfg["p"], cfg["r"], cfg["s"])
-			if h: _tint_house_sakura(h)
-		var hv := _place_along_track(house_a_scene, "JapaneseHouse_Village1", 285.0, -18.0, 90.0, 1.0)
-		if hv: _tint_house_sakura(hv)
+			var h := _place_grounded_centered(ep74_scene, cfg["n"], cfg["p"], cfg["r"], cfg["s"])
+			if h: _optimize_static_prop(h, 260.0)
+
+	var trad_house_scene := load("res://assets/models/houses/traditional_japanese_house.glb") as PackedScene
+	if trad_house_scene:
+		var th := _place_grounded_centered(trad_house_scene, "TraditionalJapaneseHouse_1", Vector3(-22.0, 0.0, -68.0), 88.0, 0.88)
+		if th: _optimize_static_prop(th, 250.0)
+
+	var store_scene := load("res://assets/models/houses/old_japanese_store__lowpoly.glb") as PackedScene
+	if store_scene:
+		var st_n := _place_grounded_centered(store_scene, "RuralJapaneseStore", Vector3(-16.0, 0.0, -56.0), 90.0, 0.88)
+		if st_n: _optimize_static_prop(st_n, 260.0)
 
 	var house_b_scene := load("res://assets/models/houses/japanese_house/scene.gltf") as PackedScene
 	if house_b_scene:
-		for cfg in [
-			{"n": "JapaneseHouseB_Left1", "p": Vector3(-21.5, 0.0, -60.0), "r": 88.0, "s": 1.18},
-			{"n": "JapaneseHouseB_Left2", "p": Vector3(-23.2, 0.0, -120.0), "r": 80.0, "s": 1.12},
-		]:
-			var h := _place_grounded(house_b_scene, cfg["n"], cfg["p"], cfg["r"], cfg["s"])
-			if h: _tint_house_sakura(h)
-		var hbv := _place_along_track(house_b_scene, "JapaneseHouseB_Village", 242.0, -17.5, 90.0, 1.12)
-		if hbv: _tint_house_sakura(hbv)
+		_place_along_track(house_b_scene, "JapaneseHouseB_Village", 242.0, -17.5, 90.0, 1.12)
 
-	# 2. Japanese Gas Station along roadside village turnout
+	# 2. Japanese Gas Station along roadside turnout
 	var gas_scene := load("res://assets/models/gas_station/cubicle_japanese_gas_station.glb") as PackedScene
 	if gas_scene:
 		_place_along_track(gas_scene, "JapaneseGasStation", 380.0, -18.5, 90.0, 0.92)
 
-	# 3. Torii Gate framing the BROWN mountain forest off-road pass!
+	# 3. Torii Gate framing the forest mountain pass!
 	var torii_scene := load("res://assets/models/torii/japanese_tori_gate.glb") as PackedScene
 	if torii_scene:
 		var s := get_sample_at_dist(605.0)
@@ -964,35 +857,104 @@ func _build_user_downloaded_assets() -> void:
 		if gate:
 			gate.rotation.y = atan2(-s["fwd"].x, -s["fwd"].z)
 
-	# 4. Rich dense Sakura Cherry Blossom trees arching along LEFT village, RIGHT pagoda terrace & mountain dirt trail!
+	# 4. HERO REALISTIC YOSHINO SAKURA TREE (1x, Photo 1!) + pale-pink low-poly sakura avenue!
+	var real_sakura_scene := load("res://assets/models/trees/cherry_blossom_sakura_tree_realistic_model.glb") as PackedScene
+	if real_sakura_scene:
+		var hero_t := _place_grounded_centered(real_sakura_scene, "HeroYoshinoSakura", Vector3(-11.2, 0.0, -25.5), 18.0, 3.65)
+		if hero_t: _fix_foliage_alpha(hero_t, 280.0)
+
 	var sakura_scene := load("res://assets/models/trees/japanese_cherry_tree_low-poly.glb") as PackedScene
 	if sakura_scene:
 		var hero_sakura := [
-			# Left roadside bright pink canopy framing FUJI DRIFT banners & Mount Fuji (never blocking Fuji peak!)
-			{"p": Vector3(-13.8, 0.0, -14.0), "s": 1.32, "r": 12.0},
-			{"p": Vector3(-15.5, 0.0, -34.0), "s": 1.36, "r": 48.0},
-			{"p": Vector3(-16.2, 0.0, -64.0), "s": 1.32, "r": 102.0},
-			{"p": Vector3(-17.8, 0.2, -104.0), "s": 1.34, "r": 172.0},
-			{"p": Vector3(-19.5, 0.4, -142.0), "s": 1.38, "r": 210.0},
-			# Lush luminous pink sakura arching RIGHT over stone wall, glowing lanterns & framing the Chureito Pagoda!
-			{"p": Vector3(14.8, 2.0, -14.0), "s": 1.48, "r": 28.0},
-			{"p": Vector3(22.4, 2.0, -28.0), "s": 1.56, "r": 74.0},
-			{"p": Vector3(24.2, 2.1, -40.0), "s": 1.52, "r": 140.0},
-			{"p": Vector3(12.8, 2.0, -64.0), "s": 1.42, "r": 190.0},
-			{"p": Vector3(26.5, 2.2, -56.0), "s": 1.46, "r": 240.0},
-			{"p": Vector3(38.0, 1.0, -108.0), "s": 1.28, "r": 145.0},
-			{"p": Vector3(39.0, 1.2, -150.0), "s": 1.40, "r": 190.0},
+			{"p": Vector3(-13.8, 0.0, -48.0), "s": 1.38, "r": 48.0},
+			{"p": Vector3(-16.2, 0.0, -78.0), "s": 1.32, "r": 102.0},
+			{"p": Vector3(-18.5, 0.2, -112.0), "s": 1.36, "r": 172.0},
+			{"p": Vector3(13.5, 1.5, -24.0), "s": 1.28, "r": 28.0},
+			{"p": Vector3(16.2, 1.5, -54.0), "s": 1.34, "r": 140.0},
+			{"p": Vector3(34.0, 1.0, -108.0), "s": 1.28, "r": 145.0},
+			{"p": Vector3(36.0, 1.2, -150.0), "s": 1.38, "r": 190.0},
 		]
 		for i in range(hero_sakura.size()):
 			var sp: Dictionary = hero_sakura[i]
 			var t := _place_grounded(sakura_scene, "SakuraHero_" + str(i), sp["p"], sp["r"], sp["s"])
 			if t: _fix_foliage_alpha(t, 240.0)
-		for d in range(195, 1000, 46):
-			var side := -1.0 if (d / 46) % 2 == 0 else 1.0
+		for d in range(195, 1000, 48):
+			var side := -1.0 if (d / 48) % 2 == 0 else 1.0
 			var st := _place_along_track(sakura_scene, "SakuraLoop_" + str(d), float(d), side * 11.4, fmod(float(d) * 3.7, 360.0), randf_range(1.05, 1.38))
 			if st: _fix_foliage_alpha(st, 220.0)
 
-	# 5. Street lights along asphalt village avenue
+	# 5. Tall Japanese Sugi Cedar trees (uploaded slender_cypress_tree.glb!) with rich matte forest green!
+	var cedar_scene := load("res://assets/models/trees/slender_cypress_tree.glb") as PackedScene
+	if cedar_scene:
+		for ccfg in [
+			{"p": Vector3(17.5, 1.7, -18.0), "s": 16.5, "r": 14.0},
+			{"p": Vector3(20.5, 1.9, -36.0), "s": 18.0, "r": 72.0},
+			{"p": Vector3(22.5, 2.1, -52.0), "s": 19.0, "r": 124.0},
+		]:
+			var ct := _place_grounded_centered(cedar_scene, "HeroSugiCedar", ccfg["p"], ccfg["r"], ccfg["s"])
+			if ct: _fix_matte_tint(ct, Color(0.28, 0.44, 0.24), 260.0)
+		for d in [430.0, 464.0, 498.0, 536.0, 574.0, 616.0, 660.0, 712.0]:
+			var side := 1.0 if int(d) % 2 == 0 else -1.0
+			var c_trail := _place_along_track(cedar_scene, "TrailSugi_" + str(int(d)), d, side * 11.5, fmod(d * 2.3, 360.0), randf_range(16.0, 20.0))
+			if c_trail: _fix_matte_tint(c_trail, Color(0.24, 0.40, 0.22), 220.0)
+
+	# 6. AUTHENTIC WOODEN UTILITY POLES (uploaded wooden_utility_pole__overhead_wires.glb!)
+	var wpole_scene := load("res://assets/models/props/wooden_utility_pole__overhead_wires.glb") as PackedScene
+	if wpole_scene:
+		for z_p in [-18.0, -52.0, -88.0, -124.0]:
+			var cx := -4.0 * clampf((-z_p - 30.0) / 80.0, 0.0, 1.0)
+			var up := _place_grounded_centered(wpole_scene, "WoodUtilityPoleR", Vector3(7.4 + cx, 0.0, z_p), 90.0, 1.78)
+			if up: _optimize_static_prop(up, 220.0)
+
+	# 7. SCENIC OVERLOOK WOODEN GAZEBO (Photo 4!) overlooking the lake & Mount Fuji!
+	var gazebo_scene := load("res://assets/models/props/wooden_gazebo_structure.glb") as PackedScene
+	if gazebo_scene:
+		var gz := _place_grounded_centered(gazebo_scene, "FujiOverlookGazebo", Vector3(13.8, 1.48, -64.0), -25.0, 5.6)
+		if gz: _fix_matte_tint(gz, Color(0.46, 0.36, 0.28), 260.0)
+
+	# 8. LAKE WOODEN BOAT PIERS, FISHING BOATS & CONCRETE BRIDGE (Photo 2 & 4!)
+	var pier_scene := load("res://assets/models/lake/simple_wooden_pier_or_dock.glb") as PackedScene
+	if pier_scene:
+		var p1 := _place_grounded_centered(pier_scene, "LakePier1", Vector3(14.0, -0.58, -96.0), 90.0, 0.62)
+		if p1: _optimize_static_prop(p1, 240.0)
+		var p2 := _place_grounded_centered(pier_scene, "LakePier2", Vector3(15.5, -0.58, -138.0), 90.0, 0.56)
+		if p2: _optimize_static_prop(p2, 240.0)
+
+	var boat_scene := load("res://assets/models/lake/wooden_fishing_boat.glb") as PackedScene
+	if boat_scene:
+		var b1 := _place_grounded_centered(boat_scene, "FishingBoat1", Vector3(24.0, -0.78, -96.0), 22.0, 0.13)
+		if b1: _optimize_static_prop(b1, 200.0)
+		var b2 := _place_grounded_centered(boat_scene, "FishingBoat2", Vector3(28.5, -0.78, -142.0), -18.0, 0.12)
+		if b2: _optimize_static_prop(b2, 200.0)
+
+	var bridge_scene := load("res://assets/models/props/concrete_bridge.glb") as PackedScene
+	if bridge_scene:
+		var br := _place_grounded_centered(bridge_scene, "RiverConcreteBridge", Vector3(18.0, -0.60, -76.0), 90.0, 0.085)
+		if br: _optimize_static_prop(br, 240.0)
+
+	# 9. ORANGE CONVEX TRAFFIC MIRROR (Photo 3!) on wet forest switchback bend!
+	var mirror_scene := load("res://assets/models/props/a_traffic_mirror.glb") as PackedScene
+	if mirror_scene:
+		var ms := get_sample_at_dist(548.0)
+		var mp: Vector3 = ms["pos"] + ms["right"] * 6.8
+		var mir := _place_grounded_centered(mirror_scene, "ForestCurveMirror", mp, rad_to_deg(atan2(-ms["fwd"].x, -ms["fwd"].z)) + 225.0, 1.0)
+		if mir: _optimize_static_prop(mir, 95.0)
+
+	# 10. LUMBERYARD STACKED FIREWOOD / LOGS (Photo 2!) beside forest turnout
+	var logs_scene := load("res://assets/models/props/low_poly_firewood__game_ready.glb") as PackedScene
+	if logs_scene:
+		for d_log in [470.0, 476.0]:
+			var l_node := _place_along_track(logs_scene, "LumberyardLogs_" + str(int(d_log)), d_log, -10.8, fmod(d_log * 7.0, 360.0), 3.4)
+			if l_node: _optimize_static_prop(l_node, 160.0)
+
+	# 11. Hero 3D Fern Bush (uploaded realistic_fern_plant_bush.glb!) along wet forest trail edge
+	var fern_scene := load("res://assets/models/flora/realistic_fern_plant_bush.glb") as PackedScene
+	if fern_scene:
+		for df in [442.0, 512.0, 578.0]:
+			var fn := _place_along_track(fern_scene, "HeroFern_" + str(int(df)), df, 7.6, fmod(df * 5.0, 360.0), 0.55)
+			if fn: _optimize_static_prop(fn, 110.0)
+
+	# 12. Existing Street lights along outer asphalt loop
 	var lamp_scene := load("res://assets/models/lights/lily_of_the_valley_street_lights.glb") as PackedScene
 	if lamp_scene:
 		for d in [142.0, 196.0, 260.0, 325.0, 845.0, 920.0]:
@@ -1000,7 +962,7 @@ func _build_user_downloaded_assets() -> void:
 			var lamp := _place_along_track(lamp_scene, "StreetLight_" + str(int(d)), d, side * 6.75, 90.0 if side < 0 else -90.0, 1.0)
 			if lamp: _optimize_static_prop(lamp, 135.0)
 
-	# 6. User's simple_grass_chunks.glb (hiding 52k-tri ground micro-mesh to stop Android lag!)
+	# 13. User's simple_grass_chunks.glb (hiding 52k-tri ground micro-mesh to stop Android lag!)
 	var grass_glb := load("res://assets/models/grass/simple_grass_chunks.glb") as PackedScene
 	if grass_glb:
 		var gnode := _place_grounded(grass_glb, "UserGrassHero", Vector3(-7.4, 0.0, -9.0), 32.0, 1.05)
@@ -1009,7 +971,7 @@ func _build_user_downloaded_assets() -> void:
 			gnode.get_parent().remove_child(gnode)
 			grass_container.add_child(gnode)
 
-	# 7. User's REAL Lake & Terrain Model cleanly east of road
+	# 14. User's REAL Lake & Terrain Model cleanly east of road
 	var terrain_scene := load("res://assets/models/terrain/large_stylized_japanese_terrain_mesh.glb") as PackedScene
 	if terrain_scene:
 		var t_node := terrain_scene.instantiate() as Node3D
@@ -1019,7 +981,7 @@ func _build_user_downloaded_assets() -> void:
 		_prepare_lake_terrain_model(t_node)
 		add_child(t_node)
 
-	# 8. ICONIC HUGE SNOW-CAPPED MOUNT FUJI towering right across the center-left horizon!
+	# 15. ICONIC HUGE SNOW-CAPPED MOUNT FUJI towering right across the valley horizon!
 	var fuji_scene := load("res://assets/models/terrain/mount_fuji_volcano_wide_area_model_-_japan.glb") as PackedScene
 	if fuji_scene:
 		var fuji := fuji_scene.instantiate() as Node3D
@@ -1250,6 +1212,16 @@ func _place_grounded(scene: PackedScene, node_name: String, pos: Vector3, yaw_de
 	wrapper.position = pos; wrapper.rotation_degrees = Vector3(0.0, yaw_deg, 0.0)
 	return wrapper
 
+func _place_grounded_centered(scene: PackedScene, node_name: String, pos: Vector3, yaw_deg: float, sc: float) -> Node3D:
+	var wrapper := Node3D.new(); wrapper.name = node_name; add_child(wrapper)
+	var inst := scene.instantiate() as Node3D; inst.scale = Vector3(sc, sc, sc); wrapper.add_child(inst)
+	var aabb := _compute_combined_aabb(inst)
+	if aabb.size.length_squared() > 0.001:
+		var c := aabb.get_center()
+		inst.position = Vector3(-c.x * sc, -aabb.position.y * sc, -c.z * sc)
+	wrapper.position = pos; wrapper.rotation_degrees = Vector3(0.0, yaw_deg, 0.0)
+	return wrapper
+
 func _compute_combined_aabb(root: Node3D) -> AABB:
 	var combined := AABB(); var found := false
 	var stack: Array = [[root, Transform3D.IDENTITY]]
@@ -1302,16 +1274,17 @@ func _fix_foliage_alpha(root: Node, vis_end: float) -> void:
 				var mat := mi.get_active_material(s)
 				if mat is BaseMaterial3D:
 					var mn := mat.resource_name.to_lower()
-					if mn.contains("blossom") or mn.contains("sakura") or mn.contains("flower") or mn.contains("petal"):
+					if mn.contains("blossom") or mn.contains("sakura") or mn.contains("flower") or mn.contains("petal") or mn == "material" or mn == "material.003":
 						var nm := (mat as BaseMaterial3D).duplicate() as BaseMaterial3D
 						nm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 						nm.alpha_scissor_threshold = 0.34
 						nm.cull_mode = BaseMaterial3D.CULL_DISABLED
-						nm.albedo_color = Color(1.32, 0.82, 0.92)
-						nm.roughness = 0.74
-						nm.emission_enabled = true
-						nm.emission = Color(1.0, 0.62, 0.76)
-						nm.emission_energy_multiplier = 0.34
+						if mn.contains("blossom") or mn.contains("sakura") or mn.contains("flower") or mn.contains("petal"):
+							nm.albedo_color = Color(1.22, 0.94, 1.00)
+							nm.roughness = 0.78
+							nm.emission_enabled = true
+							nm.emission = Color(1.0, 0.84, 0.90)
+							nm.emission_energy_multiplier = 0.22
 						mi.set_surface_override_material(s, nm)
 	for c in root.get_children(): _fix_foliage_alpha(c, vis_end)
 
@@ -1343,6 +1316,24 @@ func _optimize_static_prop(root: Node, vis_end: float) -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.visibility_range_end = vis_end
 	for c in root.get_children(): _optimize_static_prop(c, vis_end)
+
+func _fix_matte_tint(root: Node, tint: Color, vis_end: float) -> void:
+	if root is MeshInstance3D:
+		var mi := root as MeshInstance3D
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.visibility_range_end = vis_end
+		if mi.mesh:
+			for s in range(mi.mesh.get_surface_count()):
+				var mat := mi.get_active_material(s)
+				if mat is BaseMaterial3D:
+					var nm := (mat as BaseMaterial3D).duplicate() as BaseMaterial3D
+					nm.albedo_color = tint
+					nm.roughness = 0.96
+					nm.metallic = 0.0
+					nm.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+					nm.cull_mode = BaseMaterial3D.CULL_DISABLED
+					mi.set_surface_override_material(s, nm)
+	for c in root.get_children(): _fix_matte_tint(c, tint, vis_end)
 
 func _disable_shadows_recursive(root: Node) -> void:
 	if root is MeshInstance3D:

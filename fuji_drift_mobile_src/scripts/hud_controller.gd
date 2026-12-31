@@ -134,7 +134,7 @@ func _build_hud() -> void:
 	t_box.add_child(t_main)
 
 	var t_sub := Label.new()
-	t_sub.text = "PORSCHE 911 GT3  •  MOUNT FUJI TOUGE"
+	t_sub.text = "SKYLINE GT-R R34 V-SPEC II  •  FUJI VILLAGE"
 	t_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	t_sub.add_theme_font_size_override("font_size", 16)
 	t_sub.add_theme_color_override("font_color", Color(1.0, 0.86, 0.28, 0.96))

@@ -5,7 +5,7 @@ signal drift_banked(amount: int, multiplier: int)
 signal drift_lost
 signal lap_completed(lap_time: float, lap_num: int)
 
-@export var car_model_path: String = "res://assets/models/car/porsche_911_gt3.glb"
+@export var car_model_path: String = "res://assets/models/car/1999_nissan_skyline_gt-r_r34.glb"
 
 # Physics tuning (punchy, weighty & super fun Fuji touge drifting!)
 const MAX_SPEED_MS := 54.0       # ~194 km/h
@@ -72,8 +72,8 @@ var _smoke_left: CPUParticles3D
 var _smoke_right: CPUParticles3D
 var _spray_left: CPUParticles3D
 var _spray_right: CPUParticles3D
-var _rear_left_local := Vector3(-0.77, 0.0, 1.21)
-var _rear_right_local := Vector3(0.77, 0.0, 1.21)
+var _rear_left_local := Vector3(-0.74, 0.0, 1.32)
+var _rear_right_local := Vector3(0.74, 0.0, 1.32)
 
 var _body_roll: float = 0.0
 var _body_pitch: float = 0.0
@@ -103,7 +103,7 @@ func _setup_contact_shadow() -> void:
 	_contact_shadow = MeshInstance3D.new()
 	_contact_shadow.name = "ContactShadow"
 	var pm := PlaneMesh.new()
-	pm.size = Vector2(2.55, 5.15)
+	pm.size = Vector2(2.45, 5.15)
 	_contact_shadow.mesh = pm
 	_contact_shadow.position = Vector3(0.0, 0.024, 0.0)
 	_contact_shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -122,16 +122,44 @@ func _load_car_model() -> void:
 		return
 
 	_model_root = packed.instantiate() as Node3D
-	_model_root.name = "PorscheGT3Model"
-	# Rotate 180 deg Y so Porsche front faces Godot -Z forward!
-	_model_root.rotation_degrees = Vector3(0.0, 180.0, 0.0)
+	_model_root.name = "SkylineR34Model"
+	var is_r34 := car_model_path.contains("r34")
+	if is_r34:
+		# 1999 Nissan Skyline GT-R R34 already faces Godot -Z forward! Raw min_y = -0.158m.
+		_model_root.rotation_degrees = Vector3.ZERO
+		_model_root.position = Vector3(0.0, 0.158, 0.0)
+	else:
+		_model_root.rotation_degrees = Vector3(0.0, 180.0, 0.0)
+		_model_root.position = Vector3(0.0, 0.013, 0.0)
 	_body_pivot.add_child(_model_root)
-
-	# Seat Porsche tyres 100% FLUSH onto asphalt road surface (raw min_y = -0.0131)!
-	_model_root.position = Vector3(0.0, 0.013, 0.0)
 
 	_polish_materials_recursive(_model_root)
 	_setup_wheel_pivots_by_aabb()
+	if is_r34:
+		_mount_r34_rear_plate()
+
+func _mount_r34_rear_plate() -> void:
+	# Mount crisp Shizuoka license plate (330 FUJI さ 34-77) flush inside R34 rear bumper recess
+	var plate_tex := load("res://assets/textures/r34_plate.png") as Texture2D
+	if plate_tex == null:
+		return
+	var pm := MeshInstance3D.new()
+	pm.name = "R34RearLicensePlate"
+	var q := QuadMesh.new()
+	q.size = Vector2(0.335, 0.168)
+	pm.mesh = q
+	pm.position = Vector3(0.0, 0.468, 2.242)
+	pm.rotation_degrees = Vector3(-4.0, 0.0, 0.0)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = plate_tex
+	mat.roughness = 0.36
+	mat.metallic = 0.08
+	mat.emission_enabled = true
+	mat.emission_texture = plate_tex
+	mat.emission_energy_multiplier = 0.22
+	pm.material_override = mat
+	pm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_body_pivot.add_child(pm)
 
 func _polish_materials_recursive(node: Node) -> void:
 	if node is MeshInstance3D:
@@ -139,42 +167,54 @@ func _polish_materials_recursive(node: Node) -> void:
 		var nm_l := mi.name.to_lower()
 		var p_nm_l := mi.get_parent().name.to_lower() if mi.get_parent() else ""
 
-		# Hide duplicate blur rim mesh so spokes stay crisp
 		if p_nm_l.contains("rim_blur") or nm_l.contains("rim_blur"):
 			mi.visible = false
 			return
 
-		# Disable shadow casting on tiny interior parts for smooth Android FPS
-		if p_nm_l.contains("int_") or nm_l.contains("int_") or p_nm_l.contains("seat") or p_nm_l.contains("dash") or p_nm_l.contains("dial") or p_nm_l.contains("carpet") or p_nm_l.contains("gauge"):
+		if p_nm_l.contains("int_") or nm_l.contains("int_") or p_nm_l.contains("seat") or p_nm_l.contains("dash") or p_nm_l.contains("dial") or p_nm_l.contains("carpet") or p_nm_l.contains("gauge") or p_nm_l.contains("interior"):
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 		if mi.mesh:
 			var paint_shader := load("res://shaders/car_paint_dirt.gdshader") as Shader
 			var dirt_tex := load("res://assets/textures/dirt_noise.png") as Texture2D
 			var sky_tex := load("res://assets/textures/cloud_sky.jpg") as Texture2D
+			var plate_tex := load("res://assets/textures/r34_plate.png") as Texture2D
 			for s in range(mi.mesh.get_surface_count()):
 				var mat := mi.get_active_material(s)
 				if mat == null or not (mat is BaseMaterial3D):
 					continue
 				var mname := mat.resource_name.to_lower()
-				if mname.contains("ext_carpaint.004") or mname == "ext_carpaint":
+				if mname.contains("r34_gt-r_paint") or mname.contains("ext_carpaint.004") or mname == "ext_carpaint":
 					var sh_mat := ShaderMaterial.new()
 					sh_mat.shader = paint_shader
-					sh_mat.set_shader_parameter("paint_color", Color(0.11, 0.34, 0.84))
+					sh_mat.set_shader_parameter("paint_color", Color(0.06, 0.25, 0.80)) # Bayside Blue TV2!
 					sh_mat.set_shader_parameter("dirt_noise_tex", dirt_tex)
 					sh_mat.set_shader_parameter("sky_reflect_tex", sky_tex)
 					sh_mat.set_shader_parameter("dirt_amount", 0.0)
 					mi.set_surface_override_material(s, sh_mat)
 					_paint_materials.append(sh_mat)
-				elif mname.contains("ext_glass_light_int"):
+				elif mname.contains("m_licenseplate") and plate_tex != null:
+					var pm := StandardMaterial3D.new()
+					pm.albedo_color = Color(0.10, 0.12, 0.14)
+					pm.roughness = 0.65
+					mi.set_surface_override_material(s, pm)
+				elif mname.contains("red_glass") or mname.contains("ext_glass_light_int"):
 					var bm := StandardMaterial3D.new()
-					bm.albedo_color = Color(1.0, 0.04, 0.04)
+					bm.albedo_color = Color(0.96, 0.04, 0.03)
 					bm.emission_enabled = true
-					bm.emission = Color(1.0, 0.06, 0.03)
+					bm.emission = Color(1.0, 0.05, 0.02)
 					bm.emission_energy_multiplier = 2.6
-					bm.roughness = 0.12
+					bm.roughness = 0.10
 					mi.set_surface_override_material(s, bm)
 					_brake_materials.append(bm)
+				elif mname.contains("orange_glass"):
+					var om := StandardMaterial3D.new()
+					om.albedo_color = Color(0.95, 0.09, 0.04)
+					om.emission_enabled = true
+					om.emission = Color(1.0, 0.08, 0.02)
+					om.emission_energy_multiplier = 1.9
+					om.roughness = 0.12
+					mi.set_surface_override_material(s, om)
 				elif mname.contains("ext_glass_light_ext") and p_nm_l.contains("rear"):
 					var rl := StandardMaterial3D.new()
 					rl.albedo_color = Color(0.88, 0.05, 0.05, 0.72)
@@ -185,22 +225,22 @@ func _polish_materials_recursive(node: Node) -> void:
 					rl.roughness = 0.08
 					mi.set_surface_override_material(s, rl)
 					_brake_materials.append(rl)
-				elif mname.contains("ext_glass_windows") and not mname.contains("black"):
+				elif (mname.contains("glass_parts") or mname.contains("ext_glass_windows")) and not mname.contains("black"):
 					var gm := StandardMaterial3D.new()
-					gm.albedo_color = Color(0.05, 0.09, 0.14, 0.78)
+					gm.albedo_color = Color(0.05, 0.08, 0.14, 0.74)
 					gm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-					gm.metallic = 0.42
+					gm.metallic = 0.45
 					gm.roughness = 0.05
 					gm.clearcoat_enabled = true
 					gm.clearcoat = 0.9
 					mi.set_surface_override_material(s, gm)
-				elif mname.contains("ext_rim"):
+				elif mname.contains("r34_rim") or mname.contains("ext_rim"):
 					var rm := StandardMaterial3D.new()
-					rm.albedo_color = Color(0.28, 0.30, 0.34)
-					rm.metallic = 0.92
-					rm.roughness = 0.22
+					rm.albedo_color = Color(0.32, 0.33, 0.36)
+					rm.metallic = 0.90
+					rm.roughness = 0.24
 					mi.set_surface_override_material(s, rm)
-				elif mname.contains("ext_tyre"):
+				elif mname.contains("shared_tire") or mname.contains("ext_tyre"):
 					var tm := StandardMaterial3D.new()
 					tm.albedo_color = Color(0.06, 0.06, 0.065)
 					tm.metallic = 0.0
@@ -208,7 +248,7 @@ func _polish_materials_recursive(node: Node) -> void:
 					mi.set_surface_override_material(s, tm)
 				elif mname.contains("brake_caliper"):
 					var cm := StandardMaterial3D.new()
-					cm.albedo_color = Color(0.96, 0.74, 0.08)
+					cm.albedo_color = Color(0.92, 0.62, 0.08) # Gold Brembo calipers!
 					cm.metallic = 0.55
 					cm.roughness = 0.28
 					mi.set_surface_override_material(s, cm)
@@ -220,17 +260,23 @@ func _polish_materials_recursive(node: Node) -> void:
 					fm.emission_energy_multiplier = 0.95
 					fm.roughness = 0.10
 					mi.set_surface_override_material(s, fm)
+				elif mname.contains("chrome") or mname.contains("chrom_4"):
+					var ch := StandardMaterial3D.new()
+					ch.albedo_color = Color(0.86, 0.88, 0.92)
+					ch.metallic = 0.96
+					ch.roughness = 0.14
+					mi.set_surface_override_material(s, ch)
 
 	for c in node.get_children():
 		_polish_materials_recursive(c)
 
 func _setup_wheel_pivots_by_aabb() -> void:
-	# Bulletproof quadrant-based wheel grouping using ACTUAL 3D AABB centers (fixes floating/orbiting wheels 100%!)
+	# Bulletproof quadrant-based wheel grouping using ACTUAL 3D AABB centers (works cleanly for R34 & Porsche!)
 	var quads := {
-		"FL": {"spin": [], "static": [], "tyre_center": Vector3.ZERO, "radius": 0.346, "steer": true},
-		"FR": {"spin": [], "static": [], "tyre_center": Vector3.ZERO, "radius": 0.346, "steer": true},
-		"RL": {"spin": [], "static": [], "tyre_center": Vector3.ZERO, "radius": 0.363, "steer": false},
-		"RR": {"spin": [], "static": [], "tyre_center": Vector3.ZERO, "radius": 0.363, "steer": false},
+		"FL": {"spin": [], "static": [], "tyre_center": Vector3.ZERO, "radius": 0.338, "steer": true},
+		"FR": {"spin": [], "static": [], "tyre_center": Vector3.ZERO, "radius": 0.338, "steer": true},
+		"RL": {"spin": [], "static": [], "tyre_center": Vector3.ZERO, "radius": 0.338, "steer": false},
+		"RR": {"spin": [], "static": [], "tyre_center": Vector3.ZERO, "radius": 0.338, "steer": false},
 	}
 
 	var stack: Array = [_model_root]
@@ -242,7 +288,9 @@ func _setup_wheel_pivots_by_aabb() -> void:
 			if par == null or mi.mesh == null or not mi.visible:
 				continue
 			var pname := par.name.to_lower()
-			var is_spin := pname.contains("tyre") or pname.contains("rim") or pname.contains("disc")
+			if pname.contains("steering"):
+				continue
+			var is_spin := pname.contains("tyre") or pname.contains("tire") or pname.contains("rim") or pname.contains("disc") or pname.contains("wheelfl")
 			var is_static := pname.contains("caliper") or pname.contains("hub")
 			if is_spin or is_static:
 				var world_aabb := mi.global_transform * mi.mesh.get_aabb()
@@ -250,7 +298,7 @@ func _setup_wheel_pivots_by_aabb() -> void:
 				var key := ("F" if c.z < 0.0 else "R") + ("L" if c.x < 0.0 else "R")
 				if is_spin:
 					quads[key]["spin"].append(mi)
-					if pname.contains("tyre"):
+					if pname.contains("tyre") or pname.contains("tire"):
 						quads[key]["tyre_center"] = c - global_position
 						quads[key]["radius"] = world_aabb.size.y * 0.5
 				else:

@@ -14,8 +14,8 @@ var car_paint_index: int = 1 # 1 = Fuji Blue
 var muted: bool = false
 
 const PAINT_OPTIONS := [
-	{"name": "GT3 Red", "color": Color(0.84, 0.11, 0.05)},
-	{"name": "Fuji Blue", "color": Color(0.11, 0.34, 0.84)},
+	{"name": "Nismo Red", "color": Color(0.84, 0.11, 0.05)},
+	{"name": "Bayside Blue", "color": Color(0.06, 0.25, 0.80)},
 	{"name": "Pearl White", "color": Color(0.92, 0.94, 0.96)},
 	{"name": "Gunmetal", "color": Color(0.24, 0.27, 0.31)},
 ]
@@ -105,7 +105,7 @@ func apply_to_scene(sun: DirectionalLight3D, world_env: WorldEnvironment, grass_
 	if track_builder and track_builder.has_method("set_planar_reflection_enabled"):
 		track_builder.call("set_planar_reflection_enabled", quality == Quality.HIGH)
 	if track_builder and track_builder.has_method("set_puddle_strength"):
-		track_builder.call("set_puddle_strength", 0.30 if quality == Quality.LOW else (0.58 if quality == Quality.MEDIUM else 0.72))
+		track_builder.call("set_puddle_strength", 0.22 if quality == Quality.LOW else (0.40 if quality == Quality.MEDIUM else 0.56))
 
 	if viewport:
 		match quality:
